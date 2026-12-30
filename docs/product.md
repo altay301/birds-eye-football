@@ -44,10 +44,20 @@ cost and time get in the way. They do not show that anyone would pay for *this*.
 **Why this problem.** The output can be checked in metres, so a wrong answer cannot hide behind a nice picture. It also
 needs the full chain, from own data to a working tool.
 
-**Why this team.** What the repository shows is the ability to build a dataset, measure honestly and correct ourselves in
-public: negative results are reported (results §8.1, §8.4, §8.5), and two figures that turned out too good were corrected
-(results §8.7). What the team lacks is experience inside a club and in sales. A partner club or an analyst on the team
-would matter more than another engineer.
+**Why this team.** This is a student course project, not a company, so the case rests on what has been shown, not on
+credentials.
+
+| What the problem needs | What we can show | What we lack, and how to get it |
+|---|---|---|
+| Data nobody hands you | An own annotated dataset with a match-level split | Full matches: a partner club |
+| A model that generalises | Our network against a YOLO baseline on unseen matches, repeated on a match added later | Small grounds and low cameras: the same club |
+| Knowing when it is wrong | Errors in metres, negative results reported (results §8.1, §8.4, §8.5), two figures that were too good corrected (§8.7) | Speed checked against GPS |
+| A usable tool | Web interface, report, CSV, automated tests | Feedback from anyone outside the project |
+| Knowing the customer | **Nothing yet** | An analyst as adviser before any more engineering |
+
+The strongest point is that we measure our own errors and publish them; a coach has to know when not to trust a figure.
+The weakest is that nobody here has worked inside a club or sold software. An investor should treat that as a reason to
+fund the ten conversations below, not a company.
 
 **Why not something simpler?** We measured simpler methods on the same frames (`src/basit_taban.py`,
 `results/basit_taban.json`):
@@ -74,7 +84,7 @@ line-matching calibration was not tested; it would be a stronger opponent than t
 |---|---|---|
 | Pitch landmarks within 10 px | 15.6 % | **80.6 %** (match 20: 90.9 %) |
 | Player position on the map, median error (match 20) | 0.59 m, plain smoothing | **0.41 m** |
-| Team colour correct | 93.1 % | **99.7 %** |
+| Team colour correct, after the second pass | 93.1 % | **99.4 %** (99.7 % before it) |
 | Dots that vanish while in view, per 100 | 2.44 | **0.76** |
 | Jumps of a dot in one frame (39 clips) | 384 | **95** |
 | Spurious dots | 12.1 % | **7.8 %** |
