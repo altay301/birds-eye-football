@@ -103,16 +103,47 @@ Smoothing parameters are set in `src/takip.py`. Stability measurement: `python -
 
 ### Web interface
 
-The demo (English UI, black / white / pink theme) has two tabs:
+The demo (English UI, minimal light theme) has two tabs:
 
-* **Match highlights → bird's-eye video**: choose a match (matches never seen in training are listed first)
-  or upload a video, set start, duration (≤ 300 s) and output layout (side by side or map only). Off-pitch
-  shots are always cut and the ball is not drawn. Models, processed fps and smoothing are under
-  *Advanced settings*.
-* **Single frame · measured accuracy**: pick a hand-annotated frame from a validation/test match (the
-  calibration error in metres is shown) or upload any image; compare models under *Advanced settings*.
+* **Video**: choose a match (matches never seen in training are listed first) or upload a video, and set
+  the start and duration (≤ 300 s). Off-pitch shots are always cut and the ball is not drawn. Layout (side
+  by side or map only), models, processed frames per second and smoothing are under *More options*.
+* **Frame**: pick a hand-annotated frame from a validation/test match (the calibration error in metres
+  is shown) or upload any image; models and the confidence threshold are under *More options*.
 
 The command-line options above remain available for experiments (e.g. `--top-goster`, `--kirpma`).
+
+### README figure
+
+```bash
+python -X utf8 src/readme_gorsel.py                      # match 20, window chosen automatically
+python -X utf8 src/readme_gorsel.py --bas 62 --sure 8    # fixed window
+```
+
+Writes `docs/images/demo.gif`, `demo.png` and `demo.json` (match, window, models). Match 20 is the
+independent test match that was added after development and never used for training or tuning. If no
+start is given, the clip is scanned at 2 fps. Among windows with no scene cut, the one with the highest
+share of frames with a homography is used (90 % and above count as equal); among those, the widest shot wins (largest pitch area seen by the
+camera), so a wide view of open play is preferred over a close-up of the penalty box. The choice depends
+only on what the camera shows, not on measured accuracy. By default only the bird's-eye map is written, because broadcast frames are not
+redistributed. `--yan-yana` adds the broadcast frame, for your own use only.
+
+## 6. Tests
+
+```bash
+pip install -r requirements-test.txt     # CPU only, no PyTorch needed
+pytest
+```
+
+| File | What is checked |
+|---|---|
+| `tests/test_pitch.py` | landmark template, horizontal-flip mapping, map rendering, referees hidden |
+| `tests/test_homography.py` | exact recovery of random broadcast cameras, RANSAC against wrong landmark ids, degenerate (collinear) sets, homography sign |
+| `tests/test_video_filters.py` | frame-rate scaling of all temporal parameters, homography filter (start-up, jump rejection, real pans, hold time), speed-adaptive smoothing, referee role voting, feet cut off by the image border |
+| `tests/test_team_colours.py` | team colour flicker in a simulated crowd with dropped and re-created track identities (viewer-side metric), identity handover rules |
+| `tests/test_pipeline.py` | scene-cut detection and the whole video pipeline on a synthetic clip, with the two networks replaced by stand-ins; README-figure window selection, visible pitch area and GIF writing |
+
+The same suite runs on every push (GitHub Actions, `.github/workflows/tests.yml`).
 
 ## Glossary of Turkish identifiers
 

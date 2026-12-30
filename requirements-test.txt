@@ -1,0 +1,8 @@
+# Minimal CPU-only environment for the test suite and the weight-free quick start
+# (no PyTorch / Ultralytics / GPU needed). Versions match requirements.txt.
+numpy==2.5.4
+opencv-python-headless==5.1.0.95
+scipy==1.18.1
+scikit-learn==1.9.1
+pillow==13.0.0
+pytest==9.1.1

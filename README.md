@@ -2,6 +2,15 @@
 
 *Course project — Neural Networks, 2026*
 
+[![tests](https://github.com/altay301/birds-eye-football/actions/workflows/tests.yml/badge.svg)](https://github.com/altay301/birds-eye-football/actions/workflows/tests.yml)
+
+<p align="center"><img src="docs/images/demo.png" width="640" alt="Bird's-eye map produced by the video pipeline"></p>
+
+*Output of the video pipeline on match 20, an independent test match that was added after development and
+never used for training or tuning. Dots are players coloured by team, referees are removed and the light
+area is what the camera sees. The clip was chosen automatically by camera coverage, not by accuracy
+(`src/readme_gorsel.py`). Broadcast frames are not shown because they are not redistributed.*
+
 > **Highlights**
 > * Pitch calibration from a single broadcast frame with a median error of **0.22 m**; **5×** the landmark
 >   accuracy of a YOLOv8-pose baseline trained on the same data (PCK@10 80.6 % vs. 15.6 %).
@@ -9,6 +18,27 @@
 > * End-to-end video system: highlights in, smooth bird's-eye video out — players within **0.41–0.43 m**
 >   (median) of manual ground truth, referees removed, off-pitch shots cut automatically.
 > * Synthetic pre-training matches 143 hand-annotated frames on its own and makes training stable across seeds.
+
+## Quick start (CPU, no weights, about two minutes)
+
+```bash
+git clone https://github.com/altay301/birds-eye-football.git
+cd birds-eye-football
+python -m venv .venv
+source .venv/bin/activate                     # Windows: .venv\Scripts\activate
+pip install -r requirements-test.txt          # NumPy, OpenCV, SciPy, scikit-learn, Pillow, pytest
+pytest                                        # 43 tests, including the whole video pipeline on a synthetic clip
+python -X utf8 src/test_homografi.py          # calibration of a synthetic camera with a known answer
+python -X utf8 src/sentetik.py --ornek 6      # preview of the synthetic training-data generator
+```
+
+The end-to-end test (`tests/test_pipeline.py`) renders a broadcast clip with the project's own virtual
+camera (a slow pan, then a cut to a second camera), replaces only the two neural networks with stand-ins
+that return the true landmarks and player boxes plus noise and a deliberately wrong landmark, and runs
+the real code for everything else: RANSAC, the homography filter, scene-cut detection, tracking,
+smoothing, team assignment and video writing. Players must land within 0.3 m (median) of where they
+stand. Running the trained models on match footage needs the weights and videos, which are not in the
+repository (§8); the commands are in §6.
 
 ## Abstract
 
@@ -42,6 +72,14 @@ places players on the bird's-eye map with a median error of about 0.4 m.
    under identical data and evaluation.
 5. **Learning-curve study** with matched compute budgets and paired bootstrap confidence intervals.
 6. **End-to-end system** for images and videos, including a web interface.
+
+**Relation to existing work.** Pitch registration from broadcast video is an established problem
+(sports-field localisation [6], SoccerNet game-state reconstruction [8]), and open-source pipelines such as
+Roboflow *sports* [14] combine pretrained detectors, trackers and pitch-keypoint models. This project does
+not claim a new task; its contribution is the measured part: an own annotated dataset, a landmark detector
+trained and compared under controlled conditions, and error figures in metres with confidence intervals.
+The video stage builds on standard components: ByteTrack [11], K-means [13] and a speed-adaptive smoother
+in the spirit of the 1 € filter [12].
 
 ## 2. Method
 
@@ -187,6 +225,8 @@ python -X utf8 src/test_homografi.py          # geometry test with a known synth
 | Detector training / evaluation | `python -X utf8 src/kutu_veri_hazirla.py` → `src/egit_tespit.py` → `src/tespit_degerlendir.py` |
 | Inference (image / video) | `python -X utf8 src/sistem.py --model models/unet_kp_gercek_v1.pt --video match.mp4` |
 | Web demo (English UI) | `python -X utf8 src/arayuz.py` → http://127.0.0.1:7860 |
+| README figure (bird's-eye GIF) | `python -X utf8 src/readme_gorsel.py` → `docs/images/demo.gif` |
+| Tests | `pytest` (CPU only, `requirements-test.txt`) |
 
 Hardware: NVIDIA RTX 4070 Laptop GPU (8 GB), 15 GB RAM. Exact package versions are listed in
 `requirements.txt`. Detailed instructions: [docs/usage.md](docs/usage.md). Source identifiers and comments
@@ -196,6 +236,7 @@ are in Turkish; a glossary is provided in the usage guide.
 
 ```
 src/        implementation (geometry, data tools, models, evaluation, system, interface)
+tests/      pytest suite: pitch template, homography, temporal filters, end-to-end video pipeline
 docs/       method, annotation protocol, results, usage
 results/    evaluation outputs (JSON) and figures generated from them
 data/       match-level split (bolme.json) and list of video sources (raw_videos/kaynaklar.csv)
@@ -230,3 +271,11 @@ produced.
 9. Jocher, G., Chaurasia, A., & Qiu, J. (2023). *Ultralytics YOLOv8* [Computer software].
    https://github.com/ultralytics/ultralytics
 10. Efron, B., & Tibshirani, R. J. (1993). *An Introduction to the Bootstrap*. Chapman & Hall.
+11. Zhang, Y., Sun, P., Jiang, Y., Yu, D., Weng, F., Yuan, Z., Luo, P., Liu, W., & Wang, X. (2022).
+    ByteTrack: Multi-object tracking by associating every detection box. *ECCV*.
+12. Casiez, G., Roussel, N., & Vogel, D. (2012). 1 € filter: A simple speed-based low-pass filter for noisy
+    input in interactive systems. *CHI*.
+13. Lloyd, S. (1982). Least squares quantization in PCM. *IEEE Transactions on Information Theory*, 28(2),
+    129–137.
+14. Roboflow (2024). *sports: computer vision tools for sports analytics* [Computer software].
+    https://github.com/roboflow/sports
