@@ -148,6 +148,7 @@ def oyunculari_takip_et(goruntu: np.ndarray, model_adi: str = "yolov8n.pt", sifi
             if r is not None:
                 t.renk_bgr = tuple(int(c) for c in r)
         tespitler.append(t)
+    formalari_olc(goruntu, tespitler)
     return tespitler
 
 
@@ -182,6 +183,88 @@ def forma_rengi(goruntu: np.ndarray, kutu) -> np.ndarray | None:
     if len(pikseller) < 10:
         return None
     return np.median(pikseller, axis=0)   # ortalama yerine medyan: aykırı piksellere dayanıklı
+
+
+# Forma tanımı: Lab renk histogramı (L 6, a 10, b 10 kutu), gövde ve şort ayrı bölge
+_KUTU = np.array([6, 10, 10])
+_BOLGELER = ((0.15, 0.50, 1.0), (0.50, 0.70, 0.5))     # (üst, alt) boy oranı ve ağırlık: gövde, şort
+
+
+def _renk_histogrami(lab: np.ndarray) -> np.ndarray:
+    """Lab pikselleri → 600 boyutlu histogramın karekökü (iki tanım arası Öklid = Hellinger uzaklığı)."""
+    n = int(_KUTU.prod())
+    q = np.stack([lab[:, 0] / 256 * _KUTU[0], (lab[:, 1] - 78) / 100 * _KUTU[1],
+                  (lab[:, 2] - 78) / 100 * _KUTU[2]], 1) - 0.5
+    q = np.clip(q, 0, _KUTU - 1.001)
+    i = q.astype(int)
+    f = q - i
+    h = np.zeros(n)
+    for d in range(8):          # her piksel 8 komşu kutuya paylaştırılır: kutu sınırındaki renk titremesin
+        o = np.array([d & 1, d >> 1 & 1, d >> 2 & 1])
+        j = i + o
+        h += np.bincount((j[:, 0] * _KUTU[1] + j[:, 1]) * _KUTU[2] + j[:, 2],
+                         np.prod(np.where(o, f, 1 - f), 1), minlength=n)
+    return np.sqrt(h / h.sum()).astype(np.float32)
+
+
+def forma_tanimi(goruntu: np.ndarray, kutu, ondekiler=()) -> tuple[np.ndarray, float]:
+    """
+    Formanın RENK DAĞILIMI (tek ortalama renk değil). forma_rengi çok renkli formayı (Barcelona, Boca) tek bir
+    gri-kahverengiye indirger ve takımlar karışır; histogram bütün renkleri korur.
+    ondekiler: kameraya daha yakın oyuncuların kutuları; onların kapattığı pikseller sayılmaz.
+    Döner: (tanım vektörü, gövdenin görünen oranı 0–1). Oran 0 → ölçülemedi.
+    """
+    x1, y1, x2, y2 = [int(round(v)) for v in kutu]
+    w, h = x2 - x1, y2 - y1
+    H, W = goruntu.shape[:2]
+    ox, oy, sx, sy = max(0, x1 - w), max(0, y1), min(W, x2 + w), min(H, y2 + h // 3)
+    n = int(_KUTU.prod())
+    if sx <= ox or sy <= oy:
+        return np.zeros(n * len(_BOLGELER), np.float32), 0.0
+    lab = cv2.cvtColor(goruntu[oy:sy, ox:sx], cv2.COLOR_BGR2LAB).astype(np.float32)
+    cevre = np.zeros(lab.shape[:2], bool)                       # oyuncunun çevresi = çim örneği
+    cevre[max(0, y1 + h // 2 - oy):] = True
+    cevre[max(0, y1 - oy):max(0, y2 - oy), max(0, x1 - ox):max(0, x2 - ox)] = False
+    cim = np.median(lab[cevre], 0) if cevre.sum() >= 20 else None
+    ortulu = np.zeros(lab.shape[:2], bool)
+    for a, b, c, d in ondekiler:
+        ortulu[max(0, int(b) - oy):max(0, int(d) - oy), max(0, int(a) - ox):max(0, int(c) - ox)] = True
+    parca, gorunen = [], 0.0
+    for no, (ust, alt, agirlik) in enumerate(_BOLGELER):
+        s = (slice(max(0, y1 + int(ust * h) - oy), max(0, y1 + int(alt * h) - oy)),
+             slice(max(0, x1 + int(0.2 * w) - ox), max(0, x2 - int(0.2 * w) - ox)))
+        p, o = lab[s].reshape(-1, 3), ortulu[s].ravel()
+        p = p[~o]
+        if cim is not None and len(p):
+            p = p[np.linalg.norm(p - cim, axis=1) > 18]
+        yeter = len(p) >= 8
+        if no == 0 and yeter:
+            gorunen = float(1 - o.mean())
+        parca.append(agirlik * _renk_histogrami(p) if yeter else np.zeros(n, np.float32))
+    return np.concatenate(parca), gorunen
+
+
+def onundekiler(kutu, digerleri) -> list:
+    """
+    Bu kutuyla örtüşen ve kameraya daha yakın (alt kenarı daha aşağıda) kutular. Neredeyse aynı kutu (IoU > 0.7)
+    öndeki biri değil, aynı oyuncunun ikinci tespitidir → sayılmaz.
+    """
+    x1, y1, x2, y2 = kutu
+    sonuc = []
+    for o in digerleri:
+        kesisim = max(0.0, min(x2, o[2]) - max(x1, o[0])) * max(0.0, min(y2, o[3]) - max(y1, o[1]))
+        birlesim = (x2 - x1) * (y2 - y1) + (o[2] - o[0]) * (o[3] - o[1]) - kesisim
+        if kesisim > 0 and o[3] > y2 and kesisim < 0.7 * birlesim:
+            sonuc.append(o)
+    return sonuc
+
+
+def formalari_olc(goruntu: np.ndarray, tespitler: list[Tespit]) -> None:
+    """Kişilere t.ek['forma'] ve t.ek['forma_gorunen'] yazar (bkz. forma_tanimi)."""
+    kisiler = [t for t in tespitler if t.sinif != "top"]
+    for t in kisiler:
+        t.ek["forma"], t.ek["forma_gorunen"] = forma_tanimi(
+            goruntu, t.kutu, onundekiler(t.kutu, [o.kutu for o in kisiler if o is not t]))
 
 
 def takimlara_ayir(goruntu: np.ndarray, tespitler: list[Tespit]) -> None:

@@ -27,7 +27,7 @@ cd birds-eye-football
 python -m venv .venv
 source .venv/bin/activate                     # Windows: .venv\Scripts\activate
 pip install -r requirements-test.txt          # NumPy, OpenCV, SciPy, scikit-learn, Pillow, pytest
-pytest                                        # 43 tests, including the whole video pipeline on a synthetic clip
+pytest                                        # 58 tests, including the whole video pipeline on a synthetic clip
 python -X utf8 src/test_homografi.py          # calibration of a synthetic camera with a known answer
 python -X utf8 src/sentetik.py --ornek 6      # preview of the synthetic training-data generator
 ```
@@ -100,7 +100,8 @@ frame ─┬─► landmark heatmaps (ResNet-18 + U-Net) ─► RANSAC homograph
   (collinear) inlier sets.
 * **Video.** Frame sampling at 12 fps, scene-cut detection by HSV-histogram Bhattacharyya distance, a
   homography filter with jump rejection and point-space smoothing, ByteTrack player tracking with per-track
-  speed-adaptive position smoothing, and track-level role and team assignment. On 27 annotated frames the
+  speed-adaptive position smoothing, track-level role and team assignment, and a second pass over each shot
+  that keeps one colour per player and fills short gaps. On 27 annotated frames the
   video pipeline places about 82 % of the players on the map with a median error of 0.43 m
   ([results §8](docs/results.md#8-temporal-stability-in-video)).
 
@@ -179,6 +180,13 @@ about 82 % of the players within 3 m once a shot has started (median error 0.43 
 match 20 it places 91.5 % of the players in the 17 frames with a map (median 0.41 m, 90th percentile 1.08 m);
 speed-adaptive smoothing (0.59 → 0.41 m) and the referee removal (68 % → 20 % visible) replicate
 ([results §8.2](docs/results.md#82-player-map-accuracy-end-to-end-video-pipeline)).
+
+**Team colours and continuity.** On the test matches and match 20 the assigned team colour is correct for 99.7 % of the
+detected players (322 of 323; 93.1 % with the previous single-colour rule). Boxes whose team could not be told (5 %) are
+excluded, and the team labels were made by an AI assistant from image crops
+([results §8.6](docs/results.md#86-team-colour-accuracy)). A second pass over each shot gives every player one colour and
+interpolates short detection gaps: dots that vanish while in view fall from 2.4 to 0.6 per 100
+([results §8.7](docs/results.md#87-continuity-colour-changes-disappearing-and-jumping-players)).
 
 ### 4.4 Player position: foot point versus box centre
 

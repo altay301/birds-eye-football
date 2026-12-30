@@ -112,6 +112,7 @@ goalkeeper, referee, ball (`src/kutu_veri_hazirla.py`, `src/egit_tespit.py`; pro
 detected but not drawn on the bird's-eye map. The COCO model (`person`, `sports ball`) remains available as a
 baseline. Team assignment applies to the player class only: torso region of each box, grass pixels masked
 out in HSV, median colour, K-means (k = 2) in Lab space; the map shows each team in its real jersey colour.
+This applies to single images; the video pipeline uses the jersey model of §7.
 
 ## 6. Homography estimation (`src/homografi.py`, `src/keypoint_tahmin.py`)
 
@@ -164,13 +165,29 @@ out in HSV, median colour, K-means (k = 2) in Lab space; the map shows each team
     (b) a referee jersey colour is learnt from confidently recognised referees, and a "goalkeeper" whose
     colour lies within 15 Lab units of it becomes a referee; (c) at most one goalkeeper per half — the one
     closest to the goal line.
-  * *Team colours*: two colour centres are initialised by K-means at the start of each shot (only once the two
+  * *Teams* (`FormaModeli`, current method). Each jersey is described by its colour **distribution**, not one
+    colour: a soft Lab histogram (6 × 10 × 10 bins) of the torso and, with half weight, the shorts
+    (`forma_tanimi`). Grass pixels and pixels inside the boxes of players nearer to the camera are left out.
+    Square roots of the histograms are compared (Hellinger distance).
+    - *Learning*: unobstructed players of the current shot are pooled and split by K-means (k = 2); the two
+      centres are refined as the shot goes on. If a refinement moves a centre by more than 30 % of the
+      distance between teams, evidence collected so far is discarded.
+    - *Evidence*: per frame, l = (distance to B − distance to A) / (half the distance between the centres),
+      clipped to [−1, 1]. A clear, unobstructed measurement (|l| ≥ 0.6, ≥ 60 % of the torso visible) that
+      contradicts the current team flips it **at once**, because the usual cause is that the tracker has swapped
+      two crossing players and the old votes belong to the other one. Weak measurements accumulate slowly;
+      ambiguous or covered ones change nothing.
+    - *Other*: a track whose mean distance to both centres exceeds 1.9 × the typical within-team distance.
+    - *Referee count*: the detector takes some kits (yellow shirts in match 10) for referees. If more than three
+      people on the pitch are called referee, those whose jersey fits one of the teams are treated as players.
+  * *Previous team rule* (still used when no jersey descriptor is available, `TakimAtayici(forma=False)`): one
+    median colour per player; two colour centres are initialised by K-means at the start of each shot (only once the two
     clusters are separated by at least twice the within-team spread and each has ≥ 3 players, otherwise the
     next frame is used) and updated slowly (rate 0.05). Colours measured while a box overlaps another box by
     more than 20 % of its area are not counted. A colour farther than 3.5 × the within-team spread from both
     centres is labelled *other*. Keeping the centres across shots was tried and rejected: lighting changes
     between cameras turned one team into *other*.
-  * *Hysteresis*: a displayed team label changes only when the new candidate leads the current one by 4 votes.
+    *Hysteresis*: a displayed team label changes only when the new candidate leads the current one by 4 votes.
   * Referees are not drawn on the map. *Other* and not yet assigned players are drawn as small faint grey
     points: they are mostly players, so hiding them would lose players, and a team colour would be wrong.
 * **Identity handover** (`KimlikEsleyici`, **off by default**: it did not reduce visible colour changes on real
@@ -181,6 +198,20 @@ out in HSV, median colour, K-means (k = 2) in Lab space; the map shows each team
   Matching is greedy and one-to-one, nearest pair first. Lost positions are forgotten when the homography is
   rebuilt, and everything is reset at a scene cut. The option also delays the team colour of a new track until
   it has 3 votes from frames without overlap (≈ 0.25 s); until then it is drawn as a faint, unassigned point.
+* **Shot-level refinement** (`src/cekim.py`, default for video output; `--tek-gecis` turns it off). The steps above
+  see only the past. Since the video is recorded, it is analysed completely first and drawn in a second pass:
+  1. *Evidence*: the jersey evidence of every detection is recomputed with the final team model of the shot.
+  2. *Splitting*: a track is cut where the most likely team sequence changes (Viterbi, each change costs 0.8) and
+     where it moves faster than a person can run (> 0.6 m + 8 m/s). A player cannot change team or teleport, so
+     at these points the tracker has jumped to another person.
+  3. *Linking*: a part that ends is linked one-to-one to a part that starts within 2 s and within reach
+     (1 m + 6 m/s, at most 8 m), cheapest pair first. Teams and roles are compared over the whole chain, so an
+     unreadable part cannot bridge two opponents. A chain is one player and has one colour.
+  4. *Filling*: gaps inside a chain are interpolated linearly in pitch coordinates. **These points are estimates,
+     not measurements** (`dolgu` in the output); they are drawn like the others. A player who does not come back is
+     held for 0.5 s. Chains with fewer than 3 detections are dropped.
+  5. *Smoothing*: the speed-adaptive average is applied forwards and backwards, which cancels its lag.
+  This needs future frames and is not usable for live video.
 * **Scene cropping** (default): frames without a homography are removed from the output video, and mapped
   segments shorter than 1 s are dropped, so the result plays as a continuous bird's-eye video
   (`--kirpma` restores full-length output with a "pitch not visible" panel).

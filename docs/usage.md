@@ -97,7 +97,7 @@ python -X utf8 src/sistem.py --model models/unet_kp_gercek_v1.pt --video match.m
 
 Video options: `--kirpma` keeps frames without a visible pitch (default: they are cut out),
 `--top-goster` draws the ball on the map, `--yumusatma-yok` disables the homography filter, tracking-based
-smoothing and trails (each frame independent), `--kesme-esigi` scene-cut threshold (0–1), `--yolo yolov8m.pt` for the larger detector.
+smoothing and trails (each frame independent), `--tek-gecis` disables the shot-level refinement (one pass, past frames only), `--kesme-esigi` scene-cut threshold (0–1), `--yolo yolov8m.pt` for the larger detector.
 Smoothing parameters are set in `src/takip.py`. Stability measurement: `python -X utf8 src/video_titreme.py`
 (test clips) or `--val` (validation clips, used for parameter selection).
 
@@ -112,6 +112,23 @@ The demo (English UI, minimal light theme) has two tabs:
   is shown) or upload any image; models and the confidence threshold are under *More options*.
 
 The command-line options above remain available for experiments (e.g. `--top-goster`, `--kirpma`).
+
+### Team-colour accuracy
+
+```bash
+python -X utf8 src/takim_dogruluk.py                 # test matches + match 20
+python -X utf8 src/takim_dogruluk.py --gelistirme    # train + validation matches (parameters were chosen here)
+```
+
+Compares the team colours drawn by the video pipeline with labelled teams, for the previous and the current
+method on identical detections and tracks. Needs the videos and `data/labels/takimlar.json` (not published).
+
+### Continuity of the map (colour changes, disappearing players)
+
+```bash
+python -X utf8 src/cekim_olc.py                 # test matches + match 20
+python -X utf8 src/cekim_olc.py --gelistirme    # train + validation matches (parameters were chosen here)
+```
 
 ### README figure
 
@@ -141,6 +158,8 @@ pytest
 | `tests/test_homography.py` | exact recovery of random broadcast cameras, RANSAC against wrong landmark ids, degenerate (collinear) sets, homography sign |
 | `tests/test_video_filters.py` | frame-rate scaling of all temporal parameters, homography filter (start-up, jump rejection, real pans, hold time), speed-adaptive smoothing, referee role voting, feet cut off by the image border |
 | `tests/test_team_colours.py` | team colour flicker in a simulated crowd with dropped and re-created track identities (viewer-side metric), identity handover rules |
+| `tests/test_jersey_model.py` | team separation with multi-coloured kits, correction after an identity swap, covered jerseys, a whole team mistaken for referees, masking of players in front |
+| `tests/test_shot_refinement.py` | one colour per player after an identity swap, short drop-outs filled and marked, no links between opponents or over long gaps, no smoothing lag |
 | `tests/test_pipeline.py` | scene-cut detection and the whole video pipeline on a synthetic clip, with the two networks replaced by stand-ins; README-figure window selection, visible pitch area and GIF writing |
 
 The same suite runs on every push (GitHub Actions, `.github/workflows/tests.yml`).

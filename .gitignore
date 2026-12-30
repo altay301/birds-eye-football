@@ -28,6 +28,10 @@ results/*
 !results/tespit.json
 !results/takim_tutarlilik.json
 !results/takim_tutarlilik_devir.json
+!results/takim_dogruluk.json
+!results/cekim.json
+!results/cekim_gelistirme.json
+!results/takim_dogruluk_gelistirme.json
 !results/oyuncu_harita.json
 !results/cizgi_iyilestirme_val.json
 !results/tohum_ozet.json

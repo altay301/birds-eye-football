@@ -39,6 +39,7 @@ import cv2
 import numpy as np
 
 import pitch
+from cekim import CekimKaydi
 from homografi import HomografiSonuc, cizgileri_goruntuye_ciz, isareti_duzelt, noktalari_donustur
 from keypoint_tahmin import SahaModeli, model_yukle, oku, ransac_homografi
 from manuel_kalibrasyon import sonuc_uret
@@ -220,7 +221,7 @@ class VideoHatti:
         # fps: GERÇEKTEN işlenen kare hızı. Bütün kare başına ayarlar 12 fps'de seçildi; k = fps/12 ile
         # aynı SÜREYE denk gelecek şekilde ölçeklenir (takip.ema_olcekle).
         self.model, self.yolo, self.yumusat, self.top_goster = model, yolo, yumusat, top_goster
-        k = fps / 12.0
+        self.k = k = fps / 12.0
         self.filtre, self.takipci = HomografiFiltresi(k=k), OyuncuTakipci(hiz_m=hiz_m, k=k)
         # kimlik_esle: kaybolup yeni kimlikle dönen oyuncu önceki kimliğini (takım oyu, yumuşatma) devralır;
         # gerçekten yeni bir izin takım rengi birkaç oy birikince gösterilir. Varsayılan KAPALI: simülasyonda
@@ -278,7 +279,8 @@ class VideoHatti:
 def video_isle(model, video: str | Path, cikti: Path, bas: float = 0, sure: float | None = None,
                hedef_fps: float = 12, kesme_esigi: float = 0.35, yolo: str = "yolov8n.pt",
                sadece_harita: bool = False, genislik: int = 1280, yumusat: bool = True,
-               top_goster: bool = False, kirp: bool = True, en_kisa_sn: float = 1.0, ilerleme=None) -> dict:
+               top_goster: bool = False, kirp: bool = True, en_kisa_sn: float = 1.0, ilerleme=None,
+               iki_gecis: bool = True) -> dict:
     """
     Videoyu kuş bakışı videoya çevirir.
       hedef_fps     : saniyede kaç kare işlensin (12 → 60 fps videoda her 5. kare)
@@ -288,6 +290,9 @@ def video_isle(model, video: str | Path, cikti: Path, bas: float = 0, sure: floa
                       'en_kisa_sn'den kısa haritalı parçalar da atılır (yanıp sönmesin diye).
                       False → o karelerde "saha görünmüyor" yazılır, video tam uzunlukta kalır.
       ilerleme      : ilerleme(oran 0..1, mesaj) çağrılır (arayüzdeki ilerleme çubuğu için)
+      iki_gecis     : True → önce bütün video analiz edilir, sonra çekim düzeyinde düzeltilip çizilir (cekim.py:
+                      oyuncu başına tek renk, kısa kaybolmalar doldurulur). False → her kare yalnızca geçmişe bakar.
+                      yumusat=False iken kullanılmaz.
     """
     gercek_fps = islenen_fps(video, hedef_fps)
     hat = VideoHatti(model, yolo, yumusat, top_goster, fps=12.0 * olcek_k(video, hedef_fps))
@@ -311,10 +316,37 @@ def video_isle(model, video: str | Path, cikti: Path, bas: float = 0, sure: floa
                 yaz(k)
         parca.clear()
 
-    for img, kesme, bilgi in video_kareleri(video, bas, sure, hedef_fps, kesme_esigi):
+    def bildir(n, n_hedef, oran_bas, oran_son, is_adi=""):
+        if ilerleme and (n % 5 == 0 or n == n_hedef):
+            oran = min(1.0, n / n_hedef)
+            toplam = oran_bas + (oran_son - oran_bas) * oran
+            kalan = (time.time() - t0) / max(toplam, 1e-6) * (1 - toplam)
+            ilerleme(toplam, f"{is_adi}{n}/{n_hedef} frames · ~{kalan:.0f} s left")
+
+    def kareler():
+        """Üretir: (img, kesme, bilgi, kal, tespitler, oyuncular)."""
+        if not (iki_gecis and yumusat):
+            for i, (img, kesme, b) in enumerate(video_kareleri(video, bas, sure, hedef_fps, kesme_esigi)):
+                yield (img, kesme, b, *hat.isle(img, kesme))
+                bildir(i + 1, b["hedef"], 0.0, 1.0)
+            return
+        kayit, kaller = CekimKaydi(gercek_fps, hat.k), []
+        for i, (img, kesme, b) in enumerate(video_kareleri(video, bas, sure, hedef_fps, kesme_esigi)):
+            kal, tespitler, oyuncular = hat.isle(img, kesme)
+            kayit.ekle(kesme, kal, hat.filtre.yeniden_kuruldu, tespitler, oyuncular)
+            kaller.append(kal)
+            bildir(i + 1, b["hedef"], 0.0, 0.85)
+        noktalar = kayit.bitir()
+        # Görüntüler bellekte tutulmadı (uzun videoda GB'lar tutar) → çizim için video ikinci kez okunur
+        for i, (img, kesme, b) in enumerate(video_kareleri(video, bas, sure, hedef_fps, kesme_esigi)):
+            if i >= len(kaller):
+                break
+            yield img, kesme, b, kaller[i], kayit.kareler[i]["tes"], noktalar[i]
+            bildir(i + 1, len(kaller), 0.85, 1.0, "drawing ")
+
+    for img, kesme, bilgi, kal, tespitler, oyuncular in kareler():
         n_islenen += 1
         n_kesme += kesme
-        kal, tespitler, oyuncular = hat.isle(img, kesme)
         if kesme and kirp:
             parcayi_bosalt()
         if kal is None:
@@ -329,11 +361,6 @@ def video_isle(model, video: str | Path, cikti: Path, bas: float = 0, sure: floa
             if sadece_harita:
                 birlesik = birlesik[:, img.shape[1] + ARA:]
             parca.append(birlesik) if kirp else yaz(birlesik)
-        n_hedef = bilgi["hedef"]
-        if ilerleme and (n_islenen % 5 == 0 or n_islenen == n_hedef):
-            gecen = time.time() - t0
-            kalan = gecen / n_islenen * max(0, n_hedef - n_islenen)
-            ilerleme(min(1.0, n_islenen / n_hedef), f"{n_islenen}/{n_hedef} frames · ~{kalan:.0f} s left")
     if kirp:
         parcayi_bosalt()
     if yazici:
@@ -354,6 +381,8 @@ def main():
     ap.add_argument("--fps", type=float, default=12, help="saniyede kaç kare işlensin")
     ap.add_argument("--yumusatma-yok", action="store_true",
                     help="homografi filtresi ve oyuncu yumuşatmasını kapat (her kare bağımsız)")
+    ap.add_argument("--tek-gecis", action="store_true",
+                    help="çekim düzeyinde düzeltmeyi kapat: her kare yalnızca geçmişe bakar (canlı yayındaki gibi)")
     ap.add_argument("--top-goster", action="store_true", help="topu videodaki haritada göster")
     ap.add_argument("--kirpma", action="store_true",
                     help="saha görünmeyen sahneleri çıkarma; 'saha görünmüyor' yazarak tam uzunlukta yaz")
@@ -382,7 +411,7 @@ def main():
         yol = CIKTI / f"{Path(args.video).stem}_{int(args.bas)}s.mp4"
         s = video_isle(model, args.video, yol, args.bas, args.sure, args.fps, args.kesme_esigi, args.yolo,
                        args.sadece_harita, yumusat=not args.yumusatma_yok, top_goster=args.top_goster,
-                       kirp=not args.kirpma,
+                       kirp=not args.kirpma, iki_gecis=not args.tek_gecis,
                        ilerleme=lambda o, m: print(f"\r{m}", end="", flush=True))
         print(f"\nVideo: {s['haritalanan']}/{s['islenen']} kare haritalandı, çıktı {s['cikti_sn']:.0f} sn / "
               f"girdi {s['video_sn']:.0f} sn, {s['kesme']} sahne kesmesi, "

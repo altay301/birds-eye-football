@@ -1,0 +1,2360 @@
+{
+ "ozet": {
+  "eski/train": {
+   "kare": 61,
+   "dogruluk": 0.937007874015748,
+   "wilson95": [
+    0.9174698417071167,
+    0.9521616852300462
+   ],
+   "dogru": 714,
+   "renkli": 762,
+   "renksiz": 0.01038961038961039,
+   "bulunan": 770,
+   "gercek": 845,
+   "takim_renginde_hakem": [
+    10,
+    65
+   ],
+   "takim_renginde_kaleci": [
+    6,
+    33
+   ]
+  },
+  "eski/hepsi": {
+   "kare": 74,
+   "dogruluk": 0.9381107491856677,
+   "wilson95": [
+    0.9206551785844946,
+    0.9519266775949852
+   ],
+   "dogru": 864,
+   "renkli": 921,
+   "renksiz": 0.025396825396825397,
+   "bulunan": 945,
+   "gercek": 1035,
+   "takim_renginde_hakem": [
+    13,
+    80
+   ],
+   "takim_renginde_kaleci": [
+    9,
+    43
+   ]
+  },
+  "yeni/train": {
+   "kare": 61,
+   "dogruluk": 0.9947780678851175,
+   "wilson95": [
+    0.9866506270183806,
+    0.9979675074134298
+   ],
+   "dogru": 762,
+   "renkli": 766,
+   "renksiz": 0.005194805194805195,
+   "bulunan": 770,
+   "gercek": 845,
+   "takim_renginde_hakem": [
+    3,
+    65
+   ],
+   "takim_renginde_kaleci": [
+    3,
+    33
+   ]
+  },
+  "yeni/hepsi": {
+   "kare": 74,
+   "dogruluk": 0.9957492029755579,
+   "wilson95": [
+    0.9891213350622085,
+    0.9983457705351743
+   ],
+   "dogru": 937,
+   "renkli": 941,
+   "renksiz": 0.004232804232804233,
+   "bulunan": 945,
+   "gercek": 1035,
+   "takim_renginde_hakem": [
+    7,
+    80
+   ],
+   "takim_renginde_kaleci": [
+    5,
+    43
+   ]
+  },
+  "eski/val": {
+   "kare": 13,
+   "dogruluk": 0.9433962264150944,
+   "wilson95": [
+    0.8959337478287426,
+    0.9699383634745118
+   ],
+   "dogru": 150,
+   "renkli": 159,
+   "renksiz": 0.09142857142857143,
+   "bulunan": 175,
+   "gercek": 190,
+   "takim_renginde_hakem": [
+    3,
+    15
+   ],
+   "takim_renginde_kaleci": [
+    3,
+    10
+   ]
+  },
+  "yeni/val": {
+   "kare": 13,
+   "dogruluk": 1.0,
+   "wilson95": [
+    0.9785195390781564,
+    1.0
+   ],
+   "dogru": 175,
+   "renkli": 175,
+   "renksiz": 0.0,
+   "bulunan": 175,
+   "gercek": 190,
+   "takim_renginde_hakem": [
+    4,
+    15
+   ],
+   "takim_renginde_kaleci": [
+    2,
+    10
+   ]
+  }
+ },
+ "kareler": {
+  "01_tccO12GkrGI_t00038.0": {
+   "eski": {
+    "dogru": 18,
+    "renkli": 18,
+    "bulunan": 18,
+    "gercek": 18,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 17,
+    "renkli": 17,
+    "bulunan": 18,
+    "gercek": 18,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "01_tccO12GkrGI_t00139.0": {
+   "eski": {
+    "dogru": 17,
+    "renkli": 17,
+    "bulunan": 19,
+    "gercek": 19,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 19,
+    "renkli": 19,
+    "bulunan": 19,
+    "gercek": 19,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "01_tccO12GkrGI_t00260.0": {
+   "eski": {
+    "dogru": 16,
+    "renkli": 16,
+    "bulunan": 16,
+    "gercek": 16,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 16,
+    "renkli": 16,
+    "bulunan": 16,
+    "gercek": 16,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "01_tccO12GkrGI_t00341.0": {
+   "eski": {
+    "dogru": 17,
+    "renkli": 18,
+    "bulunan": 18,
+    "gercek": 20,
+    "hakem": [
+     1,
+     2
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 18,
+    "renkli": 18,
+    "bulunan": 18,
+    "gercek": 20,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "01_tccO12GkrGI_t00466.0": {
+   "eski": {
+    "dogru": 19,
+    "renkli": 20,
+    "bulunan": 20,
+    "gercek": 20,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 20,
+    "renkli": 20,
+    "bulunan": 20,
+    "gercek": 20,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "02_nagW6n39jCs_t00017.0": {
+   "eski": {
+    "dogru": 9,
+    "renkli": 9,
+    "bulunan": 9,
+    "gercek": 9,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 9,
+    "renkli": 9,
+    "bulunan": 9,
+    "gercek": 9,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "02_nagW6n39jCs_t00179.0": {
+   "eski": {
+    "dogru": 12,
+    "renkli": 12,
+    "bulunan": 12,
+    "gercek": 13,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 12,
+    "renkli": 12,
+    "bulunan": 12,
+    "gercek": 13,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "02_nagW6n39jCs_t00294.0": {
+   "eski": {
+    "dogru": 14,
+    "renkli": 16,
+    "bulunan": 16,
+    "gercek": 17,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 16,
+    "renkli": 16,
+    "bulunan": 16,
+    "gercek": 17,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "02_nagW6n39jCs_t00409.0": {
+   "eski": {
+    "dogru": 8,
+    "renkli": 8,
+    "bulunan": 8,
+    "gercek": 8,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 8,
+    "renkli": 8,
+    "bulunan": 8,
+    "gercek": 8,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "02_nagW6n39jCs_t00572.0": {
+   "eski": {
+    "dogru": 17,
+    "renkli": 17,
+    "bulunan": 17,
+    "gercek": 17,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 17,
+    "renkli": 17,
+    "bulunan": 17,
+    "gercek": 17,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "03_ytYYMJ8D_xA_t00008.0": {
+   "eski": {
+    "dogru": 20,
+    "renkli": 20,
+    "bulunan": 20,
+    "gercek": 20,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 20,
+    "renkli": 20,
+    "bulunan": 20,
+    "gercek": 20,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "03_ytYYMJ8D_xA_t00054.0": {
+   "eski": {
+    "dogru": 9,
+    "renkli": 9,
+    "bulunan": 9,
+    "gercek": 9,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     1,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 9,
+    "renkli": 9,
+    "bulunan": 9,
+    "gercek": 9,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "03_ytYYMJ8D_xA_t00127.0": {
+   "eski": {
+    "dogru": 4,
+    "renkli": 4,
+    "bulunan": 4,
+    "gercek": 4,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 4,
+    "renkli": 4,
+    "bulunan": 4,
+    "gercek": 4,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "03_ytYYMJ8D_xA_t00166.0": {
+   "eski": {
+    "dogru": 8,
+    "renkli": 9,
+    "bulunan": 9,
+    "gercek": 13,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 9,
+    "renkli": 9,
+    "bulunan": 9,
+    "gercek": 13,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "03_ytYYMJ8D_xA_t00219.0": {
+   "eski": {
+    "dogru": 13,
+    "renkli": 13,
+    "bulunan": 13,
+    "gercek": 13,
+    "hakem": [
+     1,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 13,
+    "renkli": 13,
+    "bulunan": 13,
+    "gercek": 13,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "05_28SJ60CwgYA_t00100.1": {
+   "eski": {
+    "dogru": 19,
+    "renkli": 19,
+    "bulunan": 19,
+    "gercek": 19,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 19,
+    "renkli": 19,
+    "bulunan": 19,
+    "gercek": 19,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "05_28SJ60CwgYA_t00300.3": {
+   "eski": {
+    "dogru": 18,
+    "renkli": 19,
+    "bulunan": 19,
+    "gercek": 19,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     1,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 18,
+    "renkli": 19,
+    "bulunan": 19,
+    "gercek": 19,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     1,
+     1
+    ]
+   }
+  },
+  "05_28SJ60CwgYA_t00373.4": {
+   "eski": {
+    "dogru": 15,
+    "renkli": 16,
+    "bulunan": 16,
+    "gercek": 18,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 16,
+    "renkli": 16,
+    "bulunan": 16,
+    "gercek": 18,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "05_28SJ60CwgYA_t00524.5": {
+   "eski": {
+    "dogru": 16,
+    "renkli": 17,
+    "bulunan": 17,
+    "gercek": 18,
+    "hakem": [
+     1,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 17,
+    "renkli": 17,
+    "bulunan": 17,
+    "gercek": 18,
+    "hakem": [
+     1,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "06_NfttxAuSIBc_t00047.0": {
+   "eski": {
+    "dogru": 13,
+    "renkli": 14,
+    "bulunan": 14,
+    "gercek": 16,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 14,
+    "renkli": 14,
+    "bulunan": 14,
+    "gercek": 16,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "06_NfttxAuSIBc_t00256.0": {
+   "eski": {
+    "dogru": 14,
+    "renkli": 15,
+    "bulunan": 15,
+    "gercek": 15,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 15,
+    "renkli": 15,
+    "bulunan": 15,
+    "gercek": 15,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "06_NfttxAuSIBc_t00600.0": {
+   "eski": {
+    "dogru": 7,
+    "renkli": 9,
+    "bulunan": 9,
+    "gercek": 9,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     1,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 8,
+    "renkli": 9,
+    "bulunan": 9,
+    "gercek": 9,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     1,
+     1
+    ]
+   }
+  },
+  "06_NfttxAuSIBc_t00808.0": {
+   "eski": {
+    "dogru": 8,
+    "renkli": 10,
+    "bulunan": 10,
+    "gercek": 10,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 9,
+    "renkli": 10,
+    "bulunan": 10,
+    "gercek": 10,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "07_h68azhf5Ik0_t00205.0": {
+   "eski": {
+    "dogru": 8,
+    "renkli": 8,
+    "bulunan": 8,
+    "gercek": 9,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     1,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 8,
+    "renkli": 8,
+    "bulunan": 8,
+    "gercek": 9,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "07_h68azhf5Ik0_t00276.0": {
+   "eski": {
+    "dogru": 12,
+    "renkli": 14,
+    "bulunan": 14,
+    "gercek": 15,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 14,
+    "renkli": 14,
+    "bulunan": 14,
+    "gercek": 15,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "07_h68azhf5Ik0_t00427.0": {
+   "eski": {
+    "dogru": 10,
+    "renkli": 11,
+    "bulunan": 11,
+    "gercek": 11,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 11,
+    "renkli": 11,
+    "bulunan": 11,
+    "gercek": 11,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "07_h68azhf5Ik0_t00599.0": {
+   "eski": {
+    "dogru": 8,
+    "renkli": 8,
+    "bulunan": 8,
+    "gercek": 11,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 8,
+    "renkli": 8,
+    "bulunan": 8,
+    "gercek": 11,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "08_AAsyD8HZq9g_t00065.0": {
+   "eski": {
+    "dogru": 12,
+    "renkli": 12,
+    "bulunan": 12,
+    "gercek": 13,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 12,
+    "renkli": 12,
+    "bulunan": 12,
+    "gercek": 13,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "08_AAsyD8HZq9g_t00130.0": {
+   "eski": {
+    "dogru": 11,
+    "renkli": 11,
+    "bulunan": 11,
+    "gercek": 11,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 11,
+    "renkli": 11,
+    "bulunan": 11,
+    "gercek": 11,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "08_AAsyD8HZq9g_t00186.0": {
+   "eski": {
+    "dogru": 9,
+    "renkli": 11,
+    "bulunan": 11,
+    "gercek": 11,
+    "hakem": [
+     1,
+     2
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 10,
+    "renkli": 11,
+    "bulunan": 11,
+    "gercek": 11,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "08_AAsyD8HZq9g_t00338.0": {
+   "eski": {
+    "dogru": 15,
+    "renkli": 16,
+    "bulunan": 16,
+    "gercek": 17,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 15,
+    "renkli": 15,
+    "bulunan": 16,
+    "gercek": 17,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "08_AAsyD8HZq9g_t00394.0": {
+   "eski": {
+    "dogru": 15,
+    "renkli": 17,
+    "bulunan": 17,
+    "gercek": 17,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 17,
+    "renkli": 17,
+    "bulunan": 17,
+    "gercek": 17,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "09_3jBqg4s6xbk_t00044.0": {
+   "eski": {
+    "dogru": 9,
+    "renkli": 10,
+    "bulunan": 10,
+    "gercek": 17,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 10,
+    "renkli": 10,
+    "bulunan": 10,
+    "gercek": 17,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "09_3jBqg4s6xbk_t00083.0": {
+   "eski": {
+    "dogru": 9,
+    "renkli": 11,
+    "bulunan": 11,
+    "gercek": 12,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 11,
+    "renkli": 11,
+    "bulunan": 11,
+    "gercek": 12,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "09_3jBqg4s6xbk_t00108.0": {
+   "eski": {
+    "dogru": 9,
+    "renkli": 9,
+    "bulunan": 9,
+    "gercek": 9,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 9,
+    "renkli": 9,
+    "bulunan": 9,
+    "gercek": 9,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "09_3jBqg4s6xbk_t00206.0": {
+   "eski": {
+    "dogru": 17,
+    "renkli": 17,
+    "bulunan": 17,
+    "gercek": 17,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 17,
+    "renkli": 17,
+    "bulunan": 17,
+    "gercek": 17,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "09_3jBqg4s6xbk_t00257.0": {
+   "eski": {
+    "dogru": 8,
+    "renkli": 8,
+    "bulunan": 8,
+    "gercek": 10,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 8,
+    "renkli": 8,
+    "bulunan": 8,
+    "gercek": 10,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "10_8_WZSknXW98_t00014.0": {
+   "eski": {
+    "dogru": 15,
+    "renkli": 15,
+    "bulunan": 19,
+    "gercek": 20,
+    "hakem": [
+     1,
+     2
+    ],
+    "kaleci": [
+     1,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 19,
+    "renkli": 19,
+    "bulunan": 19,
+    "gercek": 20,
+    "hakem": [
+     2,
+     2
+    ],
+    "kaleci": [
+     1,
+     1
+    ]
+   }
+  },
+  "10_8_WZSknXW98_t00122.0": {
+   "eski": {
+    "dogru": 13,
+    "renkli": 13,
+    "bulunan": 13,
+    "gercek": 20,
+    "hakem": [
+     1,
+     1
+    ],
+    "kaleci": [
+     1,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 13,
+    "renkli": 13,
+    "bulunan": 13,
+    "gercek": 20,
+    "hakem": [
+     1,
+     1
+    ],
+    "kaleci": [
+     1,
+     1
+    ]
+   }
+  },
+  "10_8_WZSknXW98_t00220.0": {
+   "eski": {
+    "dogru": 9,
+    "renkli": 9,
+    "bulunan": 14,
+    "gercek": 16,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     1,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 14,
+    "renkli": 14,
+    "bulunan": 14,
+    "gercek": 16,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "10_8_WZSknXW98_t00446.0": {
+   "eski": {
+    "dogru": 9,
+    "renkli": 10,
+    "bulunan": 17,
+    "gercek": 18,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 17,
+    "renkli": 17,
+    "bulunan": 17,
+    "gercek": 18,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "13_QHV9q89eDG8_t00159.0": {
+   "eski": {
+    "dogru": 8,
+    "renkli": 16,
+    "bulunan": 16,
+    "gercek": 19,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 16,
+    "renkli": 16,
+    "bulunan": 16,
+    "gercek": 19,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "13_QHV9q89eDG8_t00374.0": {
+   "eski": {
+    "dogru": 9,
+    "renkli": 9,
+    "bulunan": 9,
+    "gercek": 9,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 9,
+    "renkli": 9,
+    "bulunan": 9,
+    "gercek": 9,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "13_QHV9q89eDG8_t00499.0": {
+   "eski": {
+    "dogru": 13,
+    "renkli": 13,
+    "bulunan": 13,
+    "gercek": 13,
+    "hakem": [
+     1,
+     3
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 13,
+    "renkli": 13,
+    "bulunan": 13,
+    "gercek": 13,
+    "hakem": [
+     0,
+     3
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "13_QHV9q89eDG8_t00841.0": {
+   "eski": {
+    "dogru": 17,
+    "renkli": 17,
+    "bulunan": 17,
+    "gercek": 17,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 17,
+    "renkli": 17,
+    "bulunan": 17,
+    "gercek": 17,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "13_QHV9q89eDG8_t01046.0": {
+   "eski": {
+    "dogru": 8,
+    "renkli": 8,
+    "bulunan": 8,
+    "gercek": 10,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 8,
+    "renkli": 8,
+    "bulunan": 8,
+    "gercek": 10,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "14_69ls1Q31Teo_t00358.0": {
+   "eski": {
+    "dogru": 7,
+    "renkli": 7,
+    "bulunan": 7,
+    "gercek": 7,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     1,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 7,
+    "renkli": 7,
+    "bulunan": 7,
+    "gercek": 7,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "14_69ls1Q31Teo_t00514.0": {
+   "eski": {
+    "dogru": 16,
+    "renkli": 16,
+    "bulunan": 16,
+    "gercek": 16,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 16,
+    "renkli": 16,
+    "bulunan": 16,
+    "gercek": 16,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "14_69ls1Q31Teo_t00618.0": {
+   "eski": {
+    "dogru": 13,
+    "renkli": 13,
+    "bulunan": 13,
+    "gercek": 13,
+    "hakem": [
+     2,
+     2
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 13,
+    "renkli": 13,
+    "bulunan": 13,
+    "gercek": 13,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "14_69ls1Q31Teo_t00926.0": {
+   "eski": {
+    "dogru": 10,
+    "renkli": 11,
+    "bulunan": 11,
+    "gercek": 11,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 11,
+    "renkli": 11,
+    "bulunan": 11,
+    "gercek": 11,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "15_iij9Gz7Ge2s_t00001.0": {
+   "eski": {
+    "dogru": 13,
+    "renkli": 14,
+    "bulunan": 14,
+    "gercek": 14,
+    "hakem": [
+     1,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 14,
+    "renkli": 14,
+    "bulunan": 14,
+    "gercek": 14,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "15_iij9Gz7Ge2s_t00035.0": {
+   "eski": {
+    "dogru": 5,
+    "renkli": 5,
+    "bulunan": 5,
+    "gercek": 5,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 5,
+    "renkli": 5,
+    "bulunan": 5,
+    "gercek": 5,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "15_iij9Gz7Ge2s_t00055.1": {
+   "eski": {
+    "dogru": 11,
+    "renkli": 11,
+    "bulunan": 11,
+    "gercek": 13,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 11,
+    "renkli": 11,
+    "bulunan": 11,
+    "gercek": 13,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "15_iij9Gz7Ge2s_t00098.1": {
+   "eski": {
+    "dogru": 19,
+    "renkli": 19,
+    "bulunan": 19,
+    "gercek": 19,
+    "hakem": [
+     2,
+     2
+    ],
+    "kaleci": [
+     1,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 19,
+    "renkli": 19,
+    "bulunan": 19,
+    "gercek": 19,
+    "hakem": [
+     2,
+     2
+    ],
+    "kaleci": [
+     1,
+     1
+    ]
+   }
+  },
+  "15_iij9Gz7Ge2s_t00119.1": {
+   "eski": {
+    "dogru": 7,
+    "renkli": 7,
+    "bulunan": 9,
+    "gercek": 10,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 8,
+    "renkli": 8,
+    "bulunan": 9,
+    "gercek": 10,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "16_tHbec_8qwGs_t00151.0": {
+   "eski": {
+    "dogru": 11,
+    "renkli": 14,
+    "bulunan": 14,
+    "gercek": 15,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 14,
+    "renkli": 14,
+    "bulunan": 14,
+    "gercek": 15,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "16_tHbec_8qwGs_t00285.0": {
+   "eski": {
+    "dogru": 17,
+    "renkli": 17,
+    "bulunan": 17,
+    "gercek": 17,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 17,
+    "renkli": 17,
+    "bulunan": 17,
+    "gercek": 17,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "16_tHbec_8qwGs_t00363.0": {
+   "eski": {
+    "dogru": 17,
+    "renkli": 19,
+    "bulunan": 19,
+    "gercek": 19,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 19,
+    "renkli": 19,
+    "bulunan": 19,
+    "gercek": 19,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "16_tHbec_8qwGs_t00550.0": {
+   "eski": {
+    "dogru": 17,
+    "renkli": 18,
+    "bulunan": 18,
+    "gercek": 18,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 18,
+    "renkli": 18,
+    "bulunan": 18,
+    "gercek": 18,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "16_tHbec_8qwGs_t00781.0": {
+   "eski": {
+    "dogru": 0,
+    "renkli": 0,
+    "bulunan": 3,
+    "gercek": 13,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 3,
+    "renkli": 3,
+    "bulunan": 3,
+    "gercek": 13,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "17_Y1KhoHz4eWQ_t00037.0": {
+   "eski": {
+    "dogru": 5,
+    "renkli": 5,
+    "bulunan": 5,
+    "gercek": 17,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 5,
+    "renkli": 5,
+    "bulunan": 5,
+    "gercek": 17,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "17_Y1KhoHz4eWQ_t00050.0": {
+   "eski": {
+    "dogru": 9,
+    "renkli": 10,
+    "bulunan": 11,
+    "gercek": 11,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 10,
+    "renkli": 10,
+    "bulunan": 11,
+    "gercek": 11,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "17_Y1KhoHz4eWQ_t00068.0": {
+   "eski": {
+    "dogru": 11,
+    "renkli": 12,
+    "bulunan": 12,
+    "gercek": 12,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 12,
+    "renkli": 12,
+    "bulunan": 12,
+    "gercek": 12,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "17_Y1KhoHz4eWQ_t00088.0": {
+   "eski": {
+    "dogru": 12,
+    "renkli": 13,
+    "bulunan": 13,
+    "gercek": 13,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 13,
+    "renkli": 13,
+    "bulunan": 13,
+    "gercek": 13,
+    "hakem": [
+     0,
+     0
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "17_Y1KhoHz4eWQ_t00107.0": {
+   "eski": {
+    "dogru": 9,
+    "renkli": 10,
+    "bulunan": 10,
+    "gercek": 13,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 10,
+    "renkli": 10,
+    "bulunan": 10,
+    "gercek": 13,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "18_9v4YjymHBoU_t00125.0": {
+   "eski": {
+    "dogru": 12,
+    "renkli": 12,
+    "bulunan": 12,
+    "gercek": 12,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 12,
+    "renkli": 12,
+    "bulunan": 12,
+    "gercek": 12,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "18_9v4YjymHBoU_t00194.0": {
+   "eski": {
+    "dogru": 13,
+    "renkli": 14,
+    "bulunan": 14,
+    "gercek": 14,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 14,
+    "renkli": 14,
+    "bulunan": 14,
+    "gercek": 14,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "18_9v4YjymHBoU_t00238.0": {
+   "eski": {
+    "dogru": 7,
+    "renkli": 8,
+    "bulunan": 8,
+    "gercek": 12,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 8,
+    "renkli": 8,
+    "bulunan": 8,
+    "gercek": 12,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "18_9v4YjymHBoU_t00367.0": {
+   "eski": {
+    "dogru": 4,
+    "renkli": 4,
+    "bulunan": 4,
+    "gercek": 12,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 4,
+    "renkli": 4,
+    "bulunan": 4,
+    "gercek": 12,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "18_9v4YjymHBoU_t00413.0": {
+   "eski": {
+    "dogru": 11,
+    "renkli": 14,
+    "bulunan": 14,
+    "gercek": 15,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   },
+   "yeni": {
+    "dogru": 14,
+    "renkli": 14,
+    "bulunan": 14,
+    "gercek": 15,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     0
+    ]
+   }
+  },
+  "19_-LHb5yN-OzI_t00024.0": {
+   "eski": {
+    "dogru": 11,
+    "renkli": 14,
+    "bulunan": 14,
+    "gercek": 14,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 14,
+    "renkli": 14,
+    "bulunan": 14,
+    "gercek": 14,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "19_-LHb5yN-OzI_t00052.1": {
+   "eski": {
+    "dogru": 9,
+    "renkli": 9,
+    "bulunan": 9,
+    "gercek": 9,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 9,
+    "renkli": 9,
+    "bulunan": 9,
+    "gercek": 9,
+    "hakem": [
+     0,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "19_-LHb5yN-OzI_t00072.1": {
+   "eski": {
+    "dogru": 17,
+    "renkli": 19,
+    "bulunan": 19,
+    "gercek": 19,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 19,
+    "renkli": 19,
+    "bulunan": 19,
+    "gercek": 19,
+    "hakem": [
+     0,
+     2
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  },
+  "19_-LHb5yN-OzI_t00096.1": {
+   "eski": {
+    "dogru": 7,
+    "renkli": 8,
+    "bulunan": 8,
+    "gercek": 10,
+    "hakem": [
+     1,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   },
+   "yeni": {
+    "dogru": 8,
+    "renkli": 8,
+    "bulunan": 8,
+    "gercek": 10,
+    "hakem": [
+     1,
+     1
+    ],
+    "kaleci": [
+     0,
+     1
+    ]
+   }
+  }
+ },
+ "sayilmayan": [
+  "05_28SJ60CwgYA_t00029.0",
+  "06_NfttxAuSIBc_t00444.0",
+  "07_h68azhf5Ik0_t00380.0",
+  "10_8_WZSknXW98_t00292.0",
+  "14_69ls1Q31Teo_t00000.0",
+  "19_-LHb5yN-OzI_t00000.0"
+ ]
+}

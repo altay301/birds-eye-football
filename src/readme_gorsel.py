@@ -98,14 +98,20 @@ def kareleri_uret(model, video: Path, bas: float, sure: float, yolo: str, yan_ya
                   hedef_fps: float = 12) -> tuple[list[np.ndarray], float]:
     """Pencereyi gerçek video hattından geçirir; harita (ya da görüntü + harita) karelerini döndürür."""
     hat = sistem.VideoHatti(model, yolo, fps=12.0 * sistem.olcek_k(video, hedef_fps))
-    kareler = []
-    for img, kesme, _ in sistem.video_kareleri(video, bas, sure, hedef_fps):
+    fps = sistem.islenen_fps(video, hedef_fps)
+    kayit, kaller = sistem.CekimKaydi(fps, hat.k), []
+    for img, kesme, _ in sistem.video_kareleri(video, bas, sure, hedef_fps):          # 1. geçiş: analiz
         kal, tespitler, oyuncular = hat.isle(img, kesme)
+        kayit.ekle(kesme, kal, hat.filtre.yeniden_kuruldu, tespitler, oyuncular)
+        kaller.append(kal)
+    kareler, noktalar = [], kayit.bitir()
+    for i, (img, _, _) in enumerate(sistem.video_kareleri(video, bas, sure, hedef_fps)):   # 2. geçiş: çizim
+        kal = kaller[i]
         if kal is None:
             continue
-        birlesik = sistem.video_karesi_ciz(img, kal, tespitler, oyuncular)
+        birlesik = sistem.video_karesi_ciz(img, kal, kayit.kareler[i]["tes"], noktalar[i])
         kareler.append(birlesik if yan_yana else birlesik[:, img.shape[1] + sistem.ARA:])
-    return kareler, sistem.islenen_fps(video, hedef_fps)
+    return kareler, fps
 
 
 def gif_yaz(kareler: list[np.ndarray], yol: Path, fps: float, genislik: int) -> None:

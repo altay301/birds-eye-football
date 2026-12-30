@@ -252,6 +252,86 @@ def _kapali(kutular: np.ndarray, oran: float = 0.2) -> np.ndarray:
     return kes.max(1) > oran * np.maximum(alan, 1e-9)
 
 
+class FormaModeli:
+    """
+    İki takımın forma modeli ve iz başına GÜNCEL KANIT birikimi (oyuncu.forma_tanimi histogramlarıyla).
+      1) ÖĞRENME: çekim boyunca, önü kapalı olmayan oyuncuların tanımları birikir; K-means (k=2) ile iki takım
+         merkezi bulunur ve yeni örneklerle tazelenir (merkezlerin adı A/B korunur).
+      2) KANIT: l = (B'ye uzaklık − A'ya uzaklık) / (merkezler arası uzaklığın yarısı), [−1, 1]. + → A, − → B.
+      3) KARAR: takipçi yan yana geçen iki oyuncunun kimliğini karıştırabilir; o zaman eski oylar yanlıştır.
+         Bu yüzden net ve önü açık bir karşı kanıt kararı HEMEN çevirir, zayıf kanıt yavaş birikir,
+         belirsiz ya da kapalı kare kararı değiştirmez.
+      4) AYKIRI: formasının iki takıma da uzaklığı takım içi tipik uzaklığın 'aykiri' katını geçen iz → "diger"
+         (hakem, kaleci, top toplayıcı).
+    Ayarlar eğitim ve doğrulama maçlarında seçildi (docs/results.md §8.6).
+    """
+
+    def __init__(self, k: float = 1.0, unut: float = 0.75, guclu: float = 0.6, zayif: float = 0.3,
+                 acik: float = 0.6, kismi: float = 0.35, esik: float = 0.35, aykiri: float = 1.9, depo: int = 700):
+        self.unut, self.uz_a = unut ** (1 / k), ema_olcekle(0.2, k)
+        self.guclu, self.zayif, self.acik, self.kismi = guclu, zayif, acik, kismi
+        self.esik, self.aykiri, self.depo = esik, aykiri, depo
+        self.ilk, self.aralik = _n(12, k), _n(6, k)
+        self.sifirla()
+
+    def sifirla(self):
+        self.ornek: deque = deque(maxlen=self.depo)
+        self.merkez = None                      # (2, n) takım merkezleri
+        self.ici = 1.0                          # takım içi tipik uzaklık
+        self.kanit: dict[int, float] = {}       # iz → birikmiş kanıt
+        self.karar: dict[int, int] = {}         # iz → +1 (A) / −1 (B)
+        self.uzak: dict[int, float] = {}        # iz → en yakın merkeze ortalama uzaklık
+        self.kare = 0
+
+    def ogren(self, tanimlar) -> None:
+        """tanimlar: bu karede önü açık, rolü oyuncu olan kişilerin forma tanımları."""
+        self.ornek.extend(tanimlar)
+        self.kare += 1
+        if (self.kare > self.ilk and self.kare % self.aralik) or len(self.ornek) < 8:
+            return
+        X = np.array(self.ornek)
+        C = self.merkez
+        if C is None:
+            cv2.setRNGSeed(0)
+            C = cv2.kmeans(X, 2, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 50, 1e-4), 10,
+                           cv2.KMEANS_PP_CENTERS)[2]
+        for _ in range(8):
+            d = np.linalg.norm(X[:, None] - C[None], axis=2)
+            e = d.argmin(1)
+            say = np.bincount(e, minlength=2)
+            if say.min() < 3:
+                return
+            C = np.array([X[e == i].mean(0) for i in (0, 1)])
+        if self.merkez is None and say.min() < 0.2 * len(X):
+            return                              # görüntüde tek takım baskın: sonraki kareyi bekle
+        ara = float(np.linalg.norm(C[0] - C[1]))
+        if self.merkez is not None and np.linalg.norm(C - self.merkez, axis=1).max() > 0.3 * ara:
+            self.kanit.clear(), self.karar.clear(), self.uzak.clear()   # takımlar yeniden tanımlandı: eski kanıt geçersiz
+        self.merkez = C
+        self.ici = max(float(np.median(d.min(1))), 0.1 * ara)   # taban: çok benzer ölçümlerde eşik aşırı daralmasın
+
+    def etiket(self, tid, tanim, gorunen: float) -> str:
+        d = np.linalg.norm(self.merkez - tanim, axis=1)
+        ara = float(np.linalg.norm(self.merkez[0] - self.merkez[1])) + 1e-6
+        l = float(np.clip((d[1] - d[0]) / (0.5 * ara), -1, 1)) if gorunen > 0 else 0.0
+        if tid is None:
+            return "takim_A" if l > 0 else "takim_B"
+        s = self.kanit.get(tid, 0.0)
+        if gorunen >= self.acik and abs(l) >= self.guclu:
+            s = l if s * l < 0 else float(np.clip(s * self.unut + l, -3, 3))
+        elif gorunen >= self.kismi and abs(l) >= self.zayif:
+            s = s * self.unut + 0.5 * gorunen * l
+        self.kanit[tid] = s
+        if gorunen >= self.acik:
+            self.uzak[tid] = (1 - self.uz_a) * self.uzak.get(tid, d.min()) + self.uz_a * d.min()
+        m = self.karar.get(tid)
+        if m is None or (s * m < 0 and abs(s) > self.esik):
+            self.karar[tid] = m = 1 if (s or l) > 0 else -1
+        if self.uzak.get(tid, 0.0) > self.aykiri * self.ici:
+            return "diger"
+        return "takim_A" if m > 0 else "takim_B"
+
+
 class TakimAtayici:
     """
     kararli=True (varsayılan) — kararları KARE değil İZ (takip kimliği) düzeyinde verir:
@@ -263,11 +343,16 @@ class TakimAtayici:
       3) Uzun takım oylaması (son 'oy' kare) + HİSTEREZİS: etiket ancak yeni aday mevcut etiketi
          'fark' oy geçerse değişir.
     kararli=False — önceki davranış (karşılaştırma için).
+    forma=True (varsayılan) — takım kararı FormaModeli ile verilir (2 ve 3'ün yerine); rol kuralları aynı kalır.
+    Tespitlerde forma tanımı (t.ek['forma']) yoksa eski tek renk + oylama yöntemi kullanılır.
     """
+
+    EN_COK_HAKEM = 3            # orta hakem + 2 yardımcı
 
     def __init__(self, guncelleme: float = 0.05, diger_carpan: float = 3.5, oy: int = 30,
                  kararli: bool = True, fark: int = 4, rol_esik: float = 0.25, kaleci_m: float = 25.0,
-                 hakem_renk_m: float = 15.0, rol_pencere: int = 60, ilk_oy: int = 1, k: float = 1.0):
+                 hakem_renk_m: float = 15.0, rol_pencere: int = 60, ilk_oy: int = 1, k: float = 1.0,
+                 forma: bool = True):
         # k = işlenen fps / 12 (bkz. ema_olcekle): EMA'lar ve kare sayıları aynı SÜREYE denk gelsin.
         self.guncelleme, self.diger_carpan, self.kararli = ema_olcekle(guncelleme, k), diger_carpan, kararli
         self.fark = _n(fark, k)
@@ -282,6 +367,7 @@ class TakimAtayici:
         self.kaleci_reddi = Counter()   # hangi kural kaç iz-karede "kaleci"yi düzeltti (sıfırlanmaz)
         self.hakem_rengi = None         # hakem forması rengi (Lab); aynı maçta sahne kesmesinde de geçerli
         self.oy = _n(oy if kararli else 15, k)
+        self.forma = FormaModeli(k) if forma and kararli else None
         self.sifirla()
 
     def sifirla(self):
@@ -294,6 +380,9 @@ class TakimAtayici:
         self.rol_gecmis: dict[int, deque] = {}
         self.renk_ort: dict[int, np.ndarray] = {}   # iz → ortalama forma rengi (Lab, kapanmasız kareler)
         self.secili: dict[tuple, str] = {}       # (tür, iz) → şu an gösterilen etiket (histerezis için)
+        self.renk_goster: dict[str, np.ndarray] = {}   # takım → haritadaki renk (Lab ortalaması)
+        if self.forma:
+            self.forma.sifirla()
 
     def _rol(self, say: Counter) -> str:
         """
@@ -369,6 +458,7 @@ class TakimAtayici:
         Kişiler için t.sinif = takim_A / takim_B / diger / kaleci / hakem, oyunculara t.ek['takim_renk'].
         """
         kisiler = [t for t in tespitler if t.sinif != "top"]
+        ham_oyuncu = {id(t) for t in kisiler if t.sinif == "oyuncu"}        # modelin bu karedeki kendi kararı
         if self.kararli:
             kap = _kapali(np.array([t.kutu for t in kisiler], float).reshape(-1, 4))
             for t, kp in zip(kisiler, kap):                                 # 1) rol kararı (izin tüm geçmişi)
@@ -386,6 +476,9 @@ class TakimAtayici:
         for t in kisiler:                       # kaleci/hakem/diger takım rengi almaz (sınıf rengiyle çizilir)
             if t.sinif not in ("oyuncu",) and not t.sinif.startswith("takim"):
                 t.ek.pop("takim_renk", None)
+        if self.forma and any("forma" in t.ek for t in kisiler):
+            self._forma_ile_ata([t for t in kisiler if "forma" in t.ek], ham_oyuncu)
+            return
         if not oyuncular:
             return
         kapali = (_kapali(np.array([t.kutu for t in oyuncular], float)) if self.kararli
@@ -434,6 +527,36 @@ class TakimAtayici:
                 t.ek["takim_renk"] = renk[t.sinif]
             else:
                 t.ek.pop("takim_renk", None)
+
+    def _forma_ile_ata(self, kisiler, ham_oyuncu) -> None:
+        """
+        Takım kararını FormaModeli verir; takımlar öğrenilene kadar oyuncu "oyuncu" (soluk) kalır.
+        HAKEM SAYISI: rol modeli bazı formaları (ör. sarı) hakem sanıp bütün takımı gizleyebilir. Sahada en fazla
+        EN_COK_HAKEM hakem olur; daha fazlası varsa "hakem" denenlerden forması bir takıma uyanlar oyuncudur.
+        """
+        hakemler = [t for t in kisiler if t.sinif == "hakem"]
+        supheli = {id(t) for t in hakemler} if len(hakemler) > self.EN_COK_HAKEM else set()
+        oyuncular = [t for t in kisiler if t.sinif in ("oyuncu", "diger") or id(t) in supheli]
+        self.forma.ogren([t.ek["forma"] for t in oyuncular if (id(t) in ham_oyuncu or id(t) in supheli)
+                          and t.ek["forma_gorunen"] > 0.8 and t.guven > 0.4])
+        for t in oyuncular:
+            t.ek.pop("takim_renk", None)
+            if self.forma.merkez is not None:
+                e = self.forma.etiket(t.ek.get("id"), t.ek["forma"], t.ek["forma_gorunen"])
+                if not (id(t) in supheli and e == "diger"):                 # takıma uymayan "hakem" hakem kalır
+                    t.sinif = e
+        for ad in ("takim_A", "takim_B"):                                   # haritadaki renk: takımın forma rengi
+            lab = [self._lab(t.renk_bgr) for t in oyuncular
+                   if t.sinif == ad and t.renk_bgr is not None and t.ek["forma_gorunen"] > 0.8]
+            if lab:
+                m, y = self.renk_goster.get(ad), np.median(lab, axis=0)
+                self.renk_goster[ad] = y if m is None else (1 - self.guncelleme) * m + self.guncelleme * y
+        renk = {ad: tuple(int(c) for c in cv2.cvtColor(np.clip(m, 0, 255).astype(np.uint8).reshape(1, 1, 3),
+                                                      cv2.COLOR_LAB2BGR).reshape(3))
+                for ad, m in self.renk_goster.items()} | {"diger": (40, 40, 40)}
+        for t in oyuncular:
+            if t.sinif in renk:
+                t.ek["takim_renk"] = renk[t.sinif]
 
 
 class OyuncuTakipci:

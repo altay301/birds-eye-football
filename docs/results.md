@@ -383,6 +383,8 @@ confusion rates), so the numbers are not an independent held-out evaluation. Pro
 green-hue mask failed on yellowish grass and made both teams' colours collapse onto the grass colour; keeping
 team colours across shots was tried and reverted.
 
+*This section describes the earlier colour rule; the current method and its results are in §8.6 and §8.7.*
+
 ### 8.2 Player map accuracy (end-to-end, video pipeline)
 
 The goal of the project is the position of the **players**. This experiment checks what the complete video
@@ -523,6 +525,69 @@ Denser sampling does **not** improve tracking: tracks become shorter and, on the
 fragmented, and because a new track only becomes "referee" after enough votes, fragmented referee tracks are
 visible on the map more often (21 % → 38 %). Position error also increases. The 12-fps setting is kept; the
 frame-rate-aware parameters remain in the code so that other rates behave consistently.
+
+### 8.6 Team-colour accuracy
+
+§8.1 measures whether a colour *changes*, not whether it is *right*. Here the team of every annotated player box
+was labelled and compared with the colour the video pipeline assigns after a 4 s warm-up
+(`src/takim_dogruluk.py`, `results/takim_dogruluk.json`, `results/takim_dogruluk_gelistirme.json`). Both methods
+receive identical detections and track identities: the previous one (one median colour per player, vote window) and
+the jersey model of method §7 (colour histogram, evidence that a clear contradiction overrides at once).
+
+| Matches | Frames | Previous | Jersey model | Uncoloured, previous → new |
+|---|---|---|---|---|
+| Development (train + val) | 74 | 93.8 % (57 wrong of 921) | **99.6 %** (4 of 941) | 2.5 % → 0.4 % |
+| Test (04, 11, 12) | 11 | 89.2 % (10 of 93) | **100 %** (0 of 93) | 1.1 % → 1.1 % |
+| Match 20 | 18 | 94.6 % (12 of 224) | **99.6 %** (1 of 230) | 4.7 % → 2.1 % |
+| **Test + match 20** | 29 | 93.1 % [89.7, 95.4] | **99.7 %** [98.3, 99.9] | 3.6 % → 1.8 % |
+
+(95 % Wilson intervals; they treat players as independent, so with several players per frame they are somewhat too
+narrow.) Referees and goalkeepers wrongly shown in a team colour, test + match 20: referees 1 → 2 of 23, goalkeepers
+6 → 1 of 18. Two causes explain the previous errors: the tracker swaps the identities of crossing players and old
+votes then keep the wrong colour for seconds; and a multi-coloured kit has no meaningful single median colour.
+
+How to read these numbers:
+* The team labels were made by **an AI assistant (Claude)** from cropped player images, without seeing the system's
+  output, not by a human annotator. 89 of 1,760 boxes (5 %) in which the team could not be told or that did not show a player, mostly
+  overlapping players, were excluded, so the hardest cases are missing.
+* Only detected players count, and frames without a homography (6 development, 10 held-out) are skipped.
+* Parameters were chosen on the development matches. After the first held-out run, unit tests exposed two
+  weaknesses (outlier threshold for nearly identical jerseys, stale evidence after the team model is relearnt).
+  They were fixed and the measurement repeated; the held-out results were the same in both runs.
+* Position accuracy of §8.2 with the jersey model, val + test / match 20: players found 77.0 / 86.4 %, median error
+  0.41 / 0.41 m, spurious points 14.9 / 13.1 %, referees visible 20.6 / 20.0 %.
+
+### 8.7 Continuity: colour changes, disappearing and jumping players
+
+After §8.6 the colour was nearly always right in a single frame, but a viewer still saw dots change colour, vanish and
+reappear. `src/cekim_olc.py` compares the frame-by-frame output (one pass) with the shot-level refinement of
+method §7 (two passes) on 7 s clips around every annotated frame. Dots of consecutive frames are matched by pitch
+position only (≤ 1.5 m), independent of identities:
+
+| Per 100 dots | Development (80 clips), one → two passes | **Test + match 20 (39 clips), one → two passes** |
+|---|---|---|
+| Colour change, all matched dots | 0.362 → 0.105 | **0.480 → 0.097** |
+| Colour change, no other dot within 2 m | 0.077 → 0 | **0.069 → 0** |
+| Disappears although its place is still in view | 2.12 → 0.43 | **2.44 → 0.56** |
+| Jumps > 1.5 m in one frame (count) | 811 → 17 | **384 → 4** |
+
+The refinement also must not invent players. On the annotated frames (ground truth projected with the pipeline's own
+homography, so calibration error is not included):
+
+| Annotated frame | Development, one → two passes | Test + match 20, one → two passes |
+|---|---|---|
+| Players found (≤ 3 m) | 94.2 → 94.3 % | 92.1 → 91.6 % |
+| Spurious points | 10.3 → 9.4 % | 12.1 → 10.2 % |
+| Referees visible | 27 → 22 of 88 | 7 → 8 of 33 |
+| Team colour correct | 99.6 → 99.3 % | 99.7 → 99.7 % |
+| Position error, median / p90 | 0.17 / 0.37 → 0.11 / 0.31 m | 0.17 / 0.49 → 0.12 / 0.43 m |
+
+* The colour changes that remain occur where two dots lie within 2 m. Inspected examples were opponents crossing, where
+  the position-only matching pairs one player's dot with the other's; each chain itself has one colour by construction.
+* **What this does not solve:** a player whom the detector misses for longer than about 2 s is still absent from the
+  map, and a player never detected is not added. Filled points are straight-line estimates.
+* The two-pass output uses future frames. It suits recorded video, not live use. The parameters were chosen on the
+  development clips and frozen before the held-out clips were evaluated once.
 
 ## 9. Video demo
 
