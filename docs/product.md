@@ -117,7 +117,7 @@ tried on the development matches and did not remove them. The report therefore s
 | | Player data can be personal data | No faces, names or identities; processing stays on the user's computer; uploads are deleted after about a day while the interface runs | Consent process, especially for minors; data protection review |
 | | Figures could be used to judge a player | Team figures only, no player ranking | |
 | **Time and cost** | Processing takes about 1.3 times the length of the video | The report skips drawing; memory now depends on the longest shot, not on the whole match. A 90-minute load test finished in 1 h 53 min with a peak of 1.7 GB | A smaller detector; a real full match |
-| **Licence** | The detector uses Ultralytics YOLO: AGPL-3.0, or an Enterprise licence for a closed product [6] | Known and documented; only the detector depends on it | Buy the licence, open the source or replace the detector |
+| **Licence** | The detector uses Ultralytics YOLO: AGPL-3.0, or an Enterprise licence for a closed product [6] | A replacement was built and measured: Faster R-CNN from torchvision (BSD-3) with an own tracker is about as accurate on the map, but the report takes about 1.6 times as long (results §8.10) | Legal review: most boxes were first proposed by a YOLO model, and the COCO weights have terms of their own |
 
 ## 6. Hard questions an investor would ask
 
@@ -156,7 +156,7 @@ We have no recording of a real full match. A match with more main-camera play ma
 
 1. Ten conversations with analysts (Q1). This decides whether the rest is worth doing.
 2. One partner club: full matches it owns, with consent, and GPS data if available.
-3. Measure coverage and error on that footage, then decide on the detector licence.
+3. Measure coverage and error on that footage with both detectors, then have the licences of code, weights and labels reviewed.
 
 ## Sources
 

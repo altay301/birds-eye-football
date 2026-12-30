@@ -49,6 +49,7 @@ SAHA_MODELLERI = {
     "YOLOv8-pose · fine-tuned (baseline)": "saha_kp_gercek_v2.pt",
 }
 OYUNCU_MODELLERI = {"Fine-tuned YOLOv8m · player / goalkeeper / referee": "tespit_futbol_v3_1536.pt",
+                    "Faster R-CNN · slower, no Ultralytics needed": "tespit_rcnn_v2.pt",
                     "YOLOv8m · COCO (baseline)": "yolov8m.pt", "YOLOv8n · COCO (fast)": "yolov8n.pt"}
 OYUNCU_MODELLERI = {k: v for k, v in OYUNCU_MODELLERI.items() if (PROJE / "models" / v).exists()}
 _onbellek: dict = {}

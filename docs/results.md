@@ -639,6 +639,42 @@ lies between 44:46 and 50:21 on the match clock, i.e. at half-time.
 The 83 % counts every annotated frame with at least 4 points; section 4 states its own protocol. A classical
 line-matching calibration was not tested.
 
+### 8.10 A detector and tracker without the AGPL dependency
+
+Ultralytics YOLO is AGPL-3.0, which matters for a closed product. As a replacement, torchvision's Faster R-CNN
+(ResNet-50 FPN v2, COCO weights; the library is BSD-3) was fine-tuned on the same boxes and the same split
+(`src/rcnn.py`, `src/egit_rcnn.py`), and ByteTrack was written from the paper (`src/izleyici.py`).
+
+**Selection on the validation matches** (0.1·mAP50 + 0.9·mAP50-95 over four roles): YOLO 0.567, first variant 0.544. It took
+players of one validation team for referees because it had learned kit colours. Recolouring the teams' kits at random during training
+raised it to 0.578; this variant was chosen before the test matches were used.
+
+| Detector on held-out matches | YOLO, 04 + 11 + 12 | Faster R-CNN, 04 + 11 + 12 | YOLO, match 20 | Faster R-CNN, match 20 |
+|---|---|---|---|---|
+| Person AP50 | 0.930 | 0.945 | 0.933 | **0.970** |
+| Person recall / precision at 0.25 | 0.91 / 0.87 | 0.96 / 0.84 | 0.89 / 0.95 | 0.96 / 0.95 |
+| Foot point error, median | 0.06 m | 0.07 m | 0.05 m | 0.05 m |
+
+The gain in person AP50 is significant on match 20 (+0.038, 95 % CI [+0.015, +0.069]) but not on the other tests (+0.015 [−0.014, +0.047]).
+Most box coordinates come from proposals of a COCO YOLO model (§6), so the comparison may favour YOLO.
+
+| Full pipeline after the second pass, 39 held-out clips | YOLO + Ultralytics tracker | YOLO + own tracker | Faster R-CNN + own tracker |
+|---|---|---|---|
+| Colour changes per 100 | 0.143 | 0.140 | 0.256 |
+| Disappearances per 100 | 0.76 | 0.77 | 0.79 |
+| Jumps | 95 | 101 | 117 |
+| Players found | 91.0 % | 91.0 % | 91.6 % |
+| Spurious points | 7.8 % | 7.7 % | 9.5 % |
+| Referees shown | 8 / 33 | 7 / 33 | 3 / 33 |
+| Team colour correct | 99.4 % | 99.7 % | 99.4 % |
+| Position error, median / p90 | 0.12 / 0.41 m | 0.12 / 0.41 m | 0.12 / 0.37 m |
+
+The own tracker is equivalent to the library's. Faster R-CNN is as accurate on the map, hides referees better, and has more
+colour changes and spurious points. No confidence intervals were computed for the clip measures. It is slower: 96 instead of 36 ms per
+frame, and 200 instead of 126 s for the report on a 90 s clip. **YOLO stays the default; Faster R-CNN can be selected**
+in the interface or with `--yolo tespit_rcnn_v2.pt`. Results: `results/tespit_rcnn.json`, `tespit_yeni_rcnn.json`,
+`cekim_rcnn.json`, `cekim_yolo_kendi_iz.json`.
+
 ## 9. Video demo
 
 Juventus – Inter highlight (test match 12), 15 s at 12 processed fps: 104 of 180 frames mapped (58 %; the

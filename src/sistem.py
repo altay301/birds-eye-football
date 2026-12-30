@@ -43,7 +43,8 @@ from cekim import CekimKaydi
 from homografi import HomografiSonuc, cizgileri_goruntuye_ciz, isareti_duzelt, noktalari_donustur
 from keypoint_tahmin import SahaModeli, model_yukle, oku, ransac_homografi
 from manuel_kalibrasyon import sonuc_uret
-from oyuncu import izleyici_ayari, kesik_ayaklari_tahmin_et, oyunculari_takip_et
+from izleyici import ByteTrack
+from oyuncu import izleyici_ayari, kesik_ayaklari_tahmin_et, oyunculari_takip_et, rcnn_mi
 from takip import HomografiFiltresi, KimlikEsleyici, OyuncuTakipci, TakimAtayici
 
 PROJE = Path(__file__).resolve().parent.parent
@@ -215,7 +216,7 @@ class VideoHatti:
 
     def __init__(self, model, yolo: str = "yolov8n.pt", yumusat: bool = True, top_goster: bool = False,
                  kararli_takim: bool = True, hiz_m: float | None = 1.0, fps: float = 12.0,
-                 kimlik_esle: bool = False):
+                 kimlik_esle: bool = False, kendi_izleyici: bool | None = None):
         # top_goster=False: top haritada gösterilmez. Hazır model topu karelerin ~%59'unda bulur, yanlış
         # tespitler olur ve havadaki top homografi yüzünden metrelerce kayar → haritada titrek görünür.
         # fps: GERÇEKTEN işlenen kare hızı. Bütün kare başına ayarlar 12 fps'de seçildi; k = fps/12 ile
@@ -228,7 +229,9 @@ class VideoHatti:
         # işe yaradı ama gerçek kliplerde görünen renk değişimini azaltmadı (docs/results.md §8.1).
         self.takim = TakimAtayici(kararli=kararli_takim, k=k, ilk_oy=3 if kimlik_esle else 1)
         self.esleyici = KimlikEsleyici(k=k) if kimlik_esle else None
-        self.izleyici = izleyici_ayari(k)
+        # Takip: Faster R-CNN ile kendi ByteTrack'imiz (izleyici.py), YOLO ile Ultralytics'inki
+        kendi = rcnn_mi(yolo) if kendi_izleyici is None else kendi_izleyici
+        self.izleyici = ByteTrack(tampon=round(30 * k)) if kendi else izleyici_ayari(k)
         self.ilk = True
 
     def isle(self, img: np.ndarray, kesme: bool):

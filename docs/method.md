@@ -145,7 +145,8 @@ This applies to single images; the video pipeline uses the jersey model of §7.
     rendered with a greyed-out map and the label "saha görünmüyor" (pitch not visible).
 * **Player tracking** (`oyunculari_takip_et`, ByteTrack via Ultralytics). Detections are associated over time
   with a Kalman-filter motion model and two-stage matching (high- then low-confidence boxes), giving each
-  player a persistent identity. The tracker is reset at scene cuts.
+  player a persistent identity. The tracker is reset at scene cuts. With the optional Faster R-CNN detector (`rcnn.py`) an
+  own ByteTrack implementation is used (`izleyici.py`), so that this path does not need Ultralytics (results §8.10).
 * **Position smoothing** (`OyuncuTakipci`). Per identity, pitch positions are averaged exponentially with a
   speed-adaptive factor β_eff = β + (1 − β)·min(1, d / 1 m), β = 0.4, where d is the distance between the new
   measurement and the current estimate (as in the One-Euro filter: strong smoothing for standing players,

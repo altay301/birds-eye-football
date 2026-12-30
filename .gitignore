@@ -30,6 +30,11 @@ results/*
 !results/takim_tutarlilik_devir.json
 !results/takim_dogruluk.json
 !results/cekim.json
+!results/cekim_rcnn.json
+!results/cekim_gelistirme_rcnn.json
+!results/cekim_yolo_kendi_iz.json
+!results/tespit_rcnn.json
+!results/tespit_yeni_rcnn.json
 !results/analiz_dogruluk.json
 !results/analiz_dogruluk_gelistirme.json
 !results/basit_taban.json

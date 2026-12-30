@@ -120,7 +120,7 @@ def dogruluk(kare: dict, noktalar: list[dict], kisiler: list[tuple], gercek: lis
     return s
 
 
-def parcayi_isle(model, e: Path, takimlar: list[dict]) -> dict:
+def parcayi_isle(model, e: Path, takimlar: list[dict], dedektor: str = YOLO, kendi_izleyici: bool | None = None) -> dict:
     video = VIDEO / f"{e.parent.name}.mp4"
     cap = cv2.VideoCapture(str(video))
     fps = cap.get(cv2.CAP_PROP_FPS) or 25
@@ -131,7 +131,7 @@ def parcayi_isle(model, e: Path, takimlar: list[dict]) -> dict:
     K = (hedef - bas) // adim
     n = K + round(SONRA_SN * fps / adim)
     k = olcek_k(video, 12)
-    hat, kayit = VideoHatti(model, YOLO, fps=12.0 * k), CekimKaydi(islenen_fps(video, 12), k)
+    hat, kayit = VideoHatti(model, dedektor, fps=12.0 * k, kendi_izleyici=kendi_izleyici), CekimKaydi(islenen_fps(video, 12), k)
     kareler, tek, kisi, hizali = [], [], {}, False
     ref = oku(PROJE / "data" / "frames" / e.parent.name / f"{e.stem}.jpg")
     for i, (img, kesme, _) in enumerate(video_kareleri(video, (bas + 0.01) / fps, (adim * n + 1.5) / fps, 12)):
@@ -177,6 +177,9 @@ def ozetle(satirlar: list[dict]) -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--gelistirme", action="store_true", help="train + val maçları")
+    ap.add_argument("--dedektor", default=YOLO, help="models\\ içindeki tespit modeli")
+    ap.add_argument("--kendi-izleyici", action="store_true", help="YOLO ile de kendi ByteTrack'imiz (izleyici.py) kullanılsın")
+    ap.add_argument("--ek", default="", help="çıktı dosyası adına ek")
     args = ap.parse_args()
     bolme = json.loads((PROJE / "data" / "bolme.json").read_text(encoding="utf-8"))
     takimlar = json.loads((PROJE / "data" / "labels" / "takimlar.json").read_text(encoding="utf-8"))["kareler"]
@@ -186,7 +189,7 @@ def main():
         kume = "mac20" if e.parent.name == "20_deneme" else bolme[e.parent.name]
         if e.stem not in takimlar or (kume in ("train", "val")) != args.gelistirme:
             continue
-        kareler[e.stem] = s = parcayi_isle(model, e, takimlar[e.stem])
+        kareler[e.stem] = s = parcayi_isle(model, e, takimlar[e.stem], args.dedektor, args.kendi_izleyici or None)
         for ad, x in s.items():
             grup[ad, kume].append(x)
             grup[ad, "hepsi"].append(x)
@@ -200,7 +203,7 @@ def main():
         print(f"{ad:4s}{kume:6s} {len(x):5d} {o['renk_100']:9.3f} {o['yalniz_renk_100']:11.3f} {o['kaybolma_100']:13.2f} {t['atlama']:7d} {o['cift_cizim_100']:8.2f} {t['sahne_atlama']:6d} "
               f"{o['bulma']:6.1%} {o['sahte']:6.1%} {t['hakem']:3d}/{t['hakem_n']:<2d} {o['takim_dogruluk']:7.1%} ({t['renkli'] - t['dogru']}/{t['renkli']}) "
               f"{o['konum_medyan_m'] or 0:6.2f} / {o['konum_p90_m'] or 0:.2f}")
-    ad = "cekim_gelistirme.json" if args.gelistirme else "cekim.json"
+    ad = ("cekim_gelistirme" if args.gelistirme else "cekim") + args.ek + ".json"
     (PROJE / "results" / ad).write_text(json.dumps({"ozet": ozet, "parcalar": kareler}, indent=1, ensure_ascii=False), encoding="utf-8")
 
 

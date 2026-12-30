@@ -79,10 +79,20 @@ def _siniflar(model) -> tuple[list[int] | None, dict[int, str]]:
     return None, {i: a for i, a in adlar.items()}
 
 
+def rcnn_mi(model_adi: str) -> bool:
+    """Faster R-CNN modeli mi (rcnn.py)? Değilse YOLO'dur ve Ultralytics (AGPL) gerekir."""
+    return "rcnn" in Path(model_adi).name
+
+
 def _yukle(anahtar, model_adi):
-    from ultralytics import YOLO
     if anahtar not in _model_onbellek:      # modeli bir kez yükle, tekrar kullan
-        _model_onbellek[anahtar] = YOLO(str(PROJE / "models" / model_adi))
+        yol = PROJE / "models" / model_adi
+        if rcnn_mi(model_adi):
+            from rcnn import Rcnn
+            _model_onbellek[anahtar] = Rcnn(yol)
+        else:
+            from ultralytics import YOLO
+            _model_onbellek[anahtar] = YOLO(str(yol))
     return _model_onbellek[anahtar]
 
 
@@ -98,6 +108,8 @@ def oyunculari_bul(goruntu: np.ndarray, model_adi: str = "yolov8n.pt",
     imgsz=1280: Görüntüyü büyük işler → uzaktaki küçük oyuncular ve top daha iyi bulunur.
     """
     model = _yukle(model_adi, model_adi)
+    if rcnn_mi(model_adi):
+        return [Tespit(tuple(map(float, k)), float(g), model.names[int(s)]) for k, g, s in zip(*model.bul(goruntu, guven_esigi))]
     filtre, ad = _siniflar(model)
     sonuc = model.predict(goruntu, classes=filtre, conf=guven_esigi, imgsz=_imgsz(model), verbose=False)[0]
     return [Tespit(tuple(map(float, kutu)), float(guven), ad[int(sinif)])
@@ -125,23 +137,31 @@ def izleyici_ayari(k: float = 1.0) -> str:
 
 
 def oyunculari_takip_et(goruntu: np.ndarray, model_adi: str = "yolov8n.pt", sifirla: bool = False,
-                        guven_esigi: float = 0.1, izleyici: str = "bytetrack.yaml") -> list[Tespit]:
+                        guven_esigi: float = 0.1, izleyici="bytetrack.yaml") -> list[Tespit]:
     """
     Videoda tespit + TAKİP (ByteTrack): her tespite kareler boyunca sabit bir kimlik verilir
     (t.ek['id']). ByteTrack, kutuları önceki karelerin tahmini konumlarıyla (Kalman filtresi)
     eşleştirir; düşük güvenli tespitleri de ikinci turda eşleştirerek kısa kapanmalarda kimliği korur.
     sifirla=True → izleyici sıfırlanır (sahne kesmesinden sonra).
     Ayrıca her oyuncunun forma rengi (t.renk_bgr) ölçülür.
+    izleyici: Ultralytics ayar dosyası ya da izleyici.ByteTrack nesnesi (Faster R-CNN ile bu zorunludur).
     """
     model = _yukle(("takip", model_adi), model_adi)   # takip modeli ayrı tutulur (izleyici durumu modele bağlı)
-    filtre, ad = _siniflar(model)
-    sonuc = model.track(goruntu, classes=filtre, conf=guven_esigi, imgsz=_imgsz(model),
-                        persist=not sifirla, tracker=izleyici, verbose=False)[0]
-    b = sonuc.boxes
-    kimlik = b.id.int().cpu().numpy() if b.id is not None else [None] * len(b)
+    if isinstance(izleyici, str):
+        filtre, ad = _siniflar(model)
+        b = model.track(goruntu, classes=filtre, conf=guven_esigi, imgsz=_imgsz(model),
+                        persist=not sifirla, tracker=izleyici, verbose=False)[0].boxes
+        kimlik = b.id.int().cpu().numpy() if b.id is not None else [None] * len(b)
+        bulunan = [(k, g, ad[int(s)], i) for k, g, s, i in zip(b.xyxy.cpu().numpy(), b.conf.cpu().numpy(), b.cls.cpu().numpy(), kimlik)]
+    else:
+        ham = oyunculari_bul(goruntu, model_adi, guven_esigi)
+        if sifirla:
+            izleyici.sifirla()
+        izler = izleyici.guncelle(np.array([t.kutu for t in ham]), np.array([t.guven for t in ham]))
+        bulunan = [(kutu, ham[j].guven, ham[j].sinif, i) for j, i, kutu in izler]
     tespitler = []
-    for kutu, guven, sinif, tid in zip(b.xyxy.cpu().numpy(), b.conf.cpu().numpy(), b.cls.cpu().numpy(), kimlik):
-        t = Tespit(tuple(map(float, kutu)), float(guven), ad[int(sinif)])
+    for kutu, guven, sinif, tid in bulunan:
+        t = Tespit(tuple(map(float, kutu)), float(guven), sinif)
         t.ek["id"] = None if tid is None else int(tid)
         if t.sinif != "top":       # hakem ve kalecinin de rengi ölçülür (hakem–kaleci ayrımı için)
             r = forma_rengi(goruntu, t.kutu)

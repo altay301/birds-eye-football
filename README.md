@@ -29,7 +29,7 @@ cd birds-eye-football
 python -m venv .venv
 source .venv/bin/activate                     # Windows: .venv\Scripts\activate
 pip install -r requirements-test.txt          # NumPy, OpenCV, SciPy, scikit-learn, Pillow, pytest
-pytest                                        # 70 tests, including the whole video pipeline on a synthetic clip
+pytest                                        # 77 tests, including the whole video pipeline on a synthetic clip
 python -X utf8 src/test_homografi.py          # calibration of a synthetic camera with a known answer
 python -X utf8 src/sentetik.py --ornek 6      # preview of the synthetic training-data generator
 ```
@@ -233,6 +233,7 @@ python -X utf8 src/test_homografi.py          # geometry test with a known synth
 | Figures | `python -X utf8 src/ogrenme_egrisi_ciz.py` |
 | Video stability | `python -X utf8 src/video_titreme.py` |
 | Detector training / evaluation | `python -X utf8 src/kutu_veri_hazirla.py` → `src/egit_tespit.py` → `src/tespit_degerlendir.py` |
+| Alternative detector (Faster R-CNN, no Ultralytics) | `python -X utf8 src/egit_rcnn.py --ad rcnn_v2 --boya --epoch 50` ([results §8.10](docs/results.md)) |
 | Inference (image / video) | `python -X utf8 src/sistem.py --model models/unet_kp_gercek_v1.pt --video match.mp4` |
 | Match report (HTML, CSV) | `python -X utf8 src/analiz.py --video match.mp4` |
 | Web demo (English UI) | `python -X utf8 src/arayuz.py` → http://127.0.0.1:7860 |
