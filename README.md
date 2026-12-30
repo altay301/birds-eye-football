@@ -5,7 +5,7 @@
 
 <p align="center"><img src="docs/images/trailer.webp" width="720" alt="Trailer: match video next to the bird's-eye map"></p>
 
-*Trailer (45 s, silent; [download with sound](https://github.com/altay301/birds-eye-football/raw/main/docs/trailer.mp4)). The overlays and the map are the system's own output on passages where it works well. Footage:
+*Trailer (40 s, silent; [download with sound](https://github.com/altay301/birds-eye-football/raw/main/docs/trailer.mp4)). The overlays and the map are the system's own output on passages where it works well. Footage:
 SoccerTrack v2 (Scott et al.), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), reframed with a virtual camera.*
 
 <p align="center"><img src="docs/images/demo.png" width="640" alt="Bird's-eye map produced by the video pipeline"></p>
