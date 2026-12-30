@@ -1,0 +1,72 @@
+{
+ "kalibrasyon": {
+  "ortalama/test": {
+   "kare": 41,
+   "medyan_m": 32.29107616597927,
+   "basari_1m": 0.0,
+   "basari_5m": 0.0
+  },
+  "en_yakin/test": {
+   "kare": 41,
+   "medyan_m": 36.279171184658786,
+   "basari_1m": 0.0,
+   "basari_5m": 0.024390243902439025
+  },
+  "bizim_unet/test": {
+   "kare": 41,
+   "medyan_m": 0.2255099718641533,
+   "basari_1m": 0.8292682926829268,
+   "basari_5m": 0.8292682926829268
+  },
+  "ortalama/mac20": {
+   "kare": 18,
+   "medyan_m": 31.674787703714586,
+   "basari_1m": 0.0,
+   "basari_5m": 0.0
+  },
+  "en_yakin/mac20": {
+   "kare": 18,
+   "medyan_m": 46.46487237232358,
+   "basari_1m": 0.0,
+   "basari_5m": 0.0
+  },
+  "bizim_unet/mac20": {
+   "kare": 18,
+   "medyan_m": 0.24992485772587425,
+   "basari_1m": 0.9444444444444444,
+   "basari_5m": 0.9444444444444444
+  }
+ },
+ "oyuncu": {
+  "secilen_ayar": [
+   32,
+   85,
+   60,
+   30
+  ],
+  "cim_maske/test": {
+   "kare": 10,
+   "kesinlik": 0.6470588235294118,
+   "bulma": 0.4425287356321839,
+   "f1": 0.5255972696245734
+  },
+  "bizim/test": {
+   "kare": 10,
+   "kesinlik": 0.8666666666666667,
+   "bulma": 0.896551724137931,
+   "f1": 0.8813559322033898
+  },
+  "cim_maske/mac20": {
+   "kare": 24,
+   "kesinlik": 0.7207792207792207,
+   "bulma": 0.578125,
+   "f1": 0.6416184971098265
+  },
+  "bizim/mac20": {
+   "kare": 24,
+   "kesinlik": 0.952513966480447,
+   "bulma": 0.8880208333333334,
+   "f1": 0.9191374663072777
+  }
+ }
+}

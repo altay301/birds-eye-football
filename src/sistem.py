@@ -276,11 +276,11 @@ class VideoHatti:
         return kal, sahadakiler, oyuncular
 
 
-def video_isle(model, video: str | Path, cikti: Path, bas: float = 0, sure: float | None = None,
+def video_isle(model, video: str | Path, cikti: Path | None, bas: float = 0, sure: float | None = None,
                hedef_fps: float = 12, kesme_esigi: float = 0.35, yolo: str = "yolov8n.pt",
                sadece_harita: bool = False, genislik: int = 1280, yumusat: bool = True,
                top_goster: bool = False, kirp: bool = True, en_kisa_sn: float = 1.0, ilerleme=None,
-               iki_gecis: bool = True) -> dict:
+               iki_gecis: bool = True, kayit: list | None = None) -> dict:
     """
     Videoyu kuş bakışı videoya çevirir.
       hedef_fps     : saniyede kaç kare işlensin (12 → 60 fps videoda her 5. kare)
@@ -293,6 +293,8 @@ def video_isle(model, video: str | Path, cikti: Path, bas: float = 0, sure: floa
       iki_gecis     : True → önce bütün video analiz edilir, sonra çekim düzeyinde düzeltilip çizilir (cekim.py:
                       oyuncu başına tek renk, kısa kaybolmalar doldurulur). False → her kare yalnızca geçmişe bakar.
                       yumusat=False iken kullanılmaz.
+      cikti         : None → video çizilmez, yalnızca analiz (daha hızlı; kayit ile birlikte kullanılır)
+      kayit         : verilirse her kare için {t, cekim, kal, boyut, oyuncular} eklenir (analiz.py bunu kullanır)
     """
     gercek_fps = islenen_fps(video, hedef_fps)
     hat = VideoHatti(model, yolo, yumusat, top_goster, fps=12.0 * olcek_k(video, hedef_fps))
@@ -330,23 +332,34 @@ def video_isle(model, video: str | Path, cikti: Path, bas: float = 0, sure: floa
                 yield (img, kesme, b, *hat.isle(img, kesme))
                 bildir(i + 1, b["hedef"], 0.0, 1.0)
             return
-        kayit, kaller = CekimKaydi(gercek_fps, hat.k), []
+        cekimler, kaller, ozet = CekimKaydi(gercek_fps, hat.k, hafif=cikti is None), [], []
         for i, (img, kesme, b) in enumerate(video_kareleri(video, bas, sure, hedef_fps, kesme_esigi)):
             kal, tespitler, oyuncular = hat.isle(img, kesme)
-            kayit.ekle(kesme, kal, hat.filtre.yeniden_kuruldu, tespitler, oyuncular)
+            cekimler.ekle(kesme, kal, hat.filtre.yeniden_kuruldu, tespitler, oyuncular)
             kaller.append(kal)
-            bildir(i + 1, b["hedef"], 0.0, 0.85)
-        noktalar = kayit.bitir()
+            ozet.append((np.broadcast_to(np.uint8(0), img.shape), kesme, b))     # yalnızca boyut, bellek tutmaz
+            bildir(i + 1, b["hedef"], 0.0, 0.85 if cikti else 1.0)
+        noktalar = cekimler.bitir()
+        if cikti is None:                       # çizim yok → videoyu ikinci kez okumaya gerek yok
+            for i, q in enumerate(ozet):
+                yield *q, kaller[i], cekimler.kareler[i]["tes"], noktalar[i]
+            return
         # Görüntüler bellekte tutulmadı (uzun videoda GB'lar tutar) → çizim için video ikinci kez okunur
         for i, (img, kesme, b) in enumerate(video_kareleri(video, bas, sure, hedef_fps, kesme_esigi)):
             if i >= len(kaller):
                 break
-            yield img, kesme, b, kaller[i], kayit.kareler[i]["tes"], noktalar[i]
+            yield img, kesme, b, kaller[i], cekimler.kareler[i]["tes"], noktalar[i]
             bildir(i + 1, len(kaller), 0.85, 1.0, "drawing ")
 
     for img, kesme, bilgi, kal, tespitler, oyuncular in kareler():
         n_islenen += 1
         n_kesme += kesme
+        if kayit is not None:
+            kayit.append({"t": (int(bas * bilgi["fps"]) + (n_islenen - 1) * bilgi["adim"]) / bilgi["fps"], "cekim": int(n_kesme),
+                          "kal": kal, "boyut": img.shape[:2], "oyuncular": oyuncular if kal is not None else []})
+        if cikti is None:
+            n_ok += kal is not None
+            continue
         if kesme and kirp:
             parcayi_bosalt()
         if kal is None:

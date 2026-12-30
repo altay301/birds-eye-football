@@ -12,6 +12,9 @@ konumuna göre eşleştirilir (Macar algoritması, en fazla 1.5 m):
   renk değişimi : eşleşen takım renkli noktalardan rengi farklı olanlar. Üst üste gelen iki rakip burada karışabilir;
                   bu yüzden "yalnız" sütunu 2 m yakınında başka nokta olmayan oyuncuları ayrıca sayar.
   kaybolma      : sonraki karede 1.5 m yakınında eşi olmayan, ama yeri kamerada hâlâ görünen takım renkli noktalar
+  çift çizim    : TAHMİN noktalarından (dolgu / son yerinde bekletilen) 3 m yakınında aynı takımdan başka nokta olanlar.
+                  Yan yana duran iki oyuncuyu da sayar → üst sınırdır, sürümleri karşılaştırmaya yarar
+  sahne atlaması: art arda iki karede eşleşen bütün noktaların medyan kayması > 0.7 m (kamera kaymasının haritadaki izi)
   atlama        : aynı kimlikli noktanın bir karede 1.5 m'den fazla yer değiştirmesi (≥ 18 m/sn: gerçek olamaz)
 DOĞRULUK (etiketli karede): doldurulan noktaların uydurma olmadığını ve rengin doğru kaldığını denetler. Gerçek ayak
 noktaları sahaya HATTIN KENDİ homografisiyle taşınır (homografi hatası burada ölçülmez, bkz. oyuncu_harita_olc.py):
@@ -72,6 +75,14 @@ def sureklilik(kareler: list[dict], noktalar: list[list[dict]]) -> dict:
                 s["atlama"] += np.hypot(o["x"] - q["x"], o["y"] - q["y"]) > ES_M
         D = np.linalg.norm(_xy(a)[:, None] - _xy(b)[None], axis=2)
         es = _esle(D, ES_M) if b else {}
+        s["kare"] += 1
+        genis = _esle(D, 5.0) if b else {}
+        if len(genis) >= 6:
+            s["sahne_atlama"] += np.linalg.norm(np.median([_xy(b)[j] - _xy(a)[i] for i, j in genis.items()], axis=0)) > 0.7
+        ic = np.linalg.norm(_xy(a)[:, None] - _xy(a)[None], axis=2)
+        for i, o in enumerate(a):
+            s["cift_cizim"] += bool(o.get("dolgu")) and any(
+                j != i and ic[i, j] < 3 and a[j]["sinif"] == o["sinif"] for j in range(len(a)))
         for i, o in enumerate(a):
             if o["sinif"] not in TAKIM:
                 continue
@@ -157,6 +168,7 @@ def ozetle(satirlar: list[dict]) -> dict:
     oran = lambda a, b: t[a] / max(t[b], 1)
     return {"sayilar": dict(t), "renk_100": 100 * oran("renk", "cift"), "yalniz_renk_100": 100 * oran("yalniz_renk", "yalniz_cift"),
             "kaybolma_100": 100 * oran("kaybolma", "nokta"), "atlama_100": 100 * oran("atlama", "nokta"),
+            "cift_cizim_100": 100 * oran("cift_cizim", "nokta"),
             "bulma": oran("bulunan", "gercek"), "sahte": oran("sahte", "cizilen"), "hakem": oran("hakem", "hakem_n"),
             "takim_dogruluk": oran("dogru", "renkli"), "konum_medyan_m": float(np.median(hata)) if hata else None,
             "konum_p90_m": float(np.percentile(hata, 90)) if hata else None}
@@ -180,12 +192,12 @@ def main():
             grup[ad, "hepsi"].append(x)
         print(e.stem, {ad: [x.get(q, 0) for q in ("renk", "yalniz_renk", "kaybolma", "atlama")] for ad, x in s.items()}, flush=True)
     ozet = {}
-    print(f"\n{'':4s}{'küme':6s} {'parça':>5s} {'renk/100':>9s} {'yalnız/100':>11s} {'kaybolma/100':>13s} {'atlama':>7s} "
+    print(f"\n{'':4s}{'küme':6s} {'parça':>5s} {'renk/100':>9s} {'yalnız/100':>11s} {'kaybolma/100':>13s} {'atlama':>7s} {'çift/100':>8s} {'sahne':>6s} "
           f"{'bulma':>6s} {'sahte':>6s} {'hakem':>6s} {'takım rengi':>16s} {'konum med/p90':>14s}")
     for (ad, kume), x in sorted(grup.items(), key=lambda g: (g[0][1], g[0][0] == "iki")):
         ozet[f"{ad}/{kume}"] = o = {"parca": len(x), **ozetle(x)}
         t = defaultdict(int, o["sayilar"])
-        print(f"{ad:4s}{kume:6s} {len(x):5d} {o['renk_100']:9.3f} {o['yalniz_renk_100']:11.3f} {o['kaybolma_100']:13.2f} {t['atlama']:7d} "
+        print(f"{ad:4s}{kume:6s} {len(x):5d} {o['renk_100']:9.3f} {o['yalniz_renk_100']:11.3f} {o['kaybolma_100']:13.2f} {t['atlama']:7d} {o['cift_cizim_100']:8.2f} {t['sahne_atlama']:6d} "
               f"{o['bulma']:6.1%} {o['sahte']:6.1%} {t['hakem']:3d}/{t['hakem_n']:<2d} {o['takim_dogruluk']:7.1%} ({t['renkli'] - t['dogru']}/{t['renkli']}) "
               f"{o['konum_medyan_m'] or 0:6.2f} / {o['konum_p90_m'] or 0:.2f}")
     ad = "cekim_gelistirme.json" if args.gelistirme else "cekim.json"

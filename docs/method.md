@@ -202,16 +202,31 @@ This applies to single images; the video pipeline uses the jersey model of §7.
   see only the past. Since the video is recorded, it is analysed completely first and drawn in a second pass:
   1. *Evidence*: the jersey evidence of every detection is recomputed with the final team model of the shot.
   2. *Splitting*: a track is cut where the most likely team sequence changes (Viterbi, each change costs 0.8) and
-     where it moves faster than a person can run (> 0.6 m + 8 m/s). A player cannot change team or teleport, so
+     where it moves faster than a person can run (> 0.6 m + 8 m/s, relative to the median
+     shift of all players in that frame, because calibration slips move everybody at once). A player cannot change team or teleport, so
      at these points the tracker has jumped to another person.
   3. *Linking*: a part that ends is linked one-to-one to a part that starts within 2 s and within reach
      (1 m + 6 m/s, at most 8 m), cheapest pair first. Teams and roles are compared over the whole chain, so an
-     unreadable part cannot bridge two opponents. A chain is one player and has one colour.
+     unreadable part cannot bridge two opponents. Chains that overlap in time within 4 m but are never detected in
+     the same frame are one player split by calibration jitter and are merged. A chain is one player and has one colour.
   4. *Filling*: gaps inside a chain are interpolated linearly in pitch coordinates. **These points are estimates,
      not measurements** (`dolgu` in the output); they are drawn like the others. A player who does not come back is
-     held for 0.5 s. Chains with fewer than 3 detections are dropped.
+     held for 0.5 s, unless the same track continues elsewhere. Chains with fewer than 3 detections are dropped.
   5. *Smoothing*: the speed-adaptive average is applied forwards and backwards, which cancels its lag.
-  This needs future frames and is not usable for live video.
+  This needs future frames and is not usable for live video. Each shot is finished at its cut, so memory depends on
+  the longest shot and not on the length of the video.
+* **Match report** (`src/analiz.py`). Turns the refined points into team figures:
+  1. *Kits across shots*: the names A and B are arbitrary in every shot. Shots are matched by the two kit colours
+     (Lab, half weight on lightness); a shot that fits both ways almost equally well is left out of the totals.
+  2. *Direction*: the team whose players are on average closer to the left goal defends it. Over the whole video the
+     direction may change once (half-time); the best such sequence is chosen, so one counter-attack cannot flip it.
+     Both teams are then shown attacking left to right. Extra time is not handled.
+  3. *Heat map*: players per 5 x 4.9 m cell divided by the number of frames in which the camera saw that cell. Cells seen
+     for less than 5 s stay blank.
+  4. *Block*: centre, width and length of the outfield players in view, only with at least 7 of them. Moments to watch
+     are the extremes held for about 1 s, using detected players only.
+  The report warns when it rests on little play or looks like highlights (< 25 % of the players in the middle third).
+  Speed and distance are not reported, because there is no ground truth to check them.
 * **Scene cropping** (default): frames without a homography are removed from the output video, and mapped
   segments shorter than 1 s are dropped, so the result plays as a continuous bird's-eye video
   (`--kirpma` restores full-length output with a "pitch not visible" panel).

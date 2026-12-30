@@ -95,6 +95,11 @@ python -X utf8 src/sistem.py --model models/unet_kp_gercek_v1.pt --video match.m
     --bas 0 --sure 120 --fps 12 --sadece-harita
 ```
 
+```bash
+# match report: report.html, positions.csv, summary.json → results/rapor/<video>_<start>s/
+python -X utf8 src/analiz.py --video match.mp4 [--bas 60 --sure 300 --baslik "Home vs. Away"]
+```
+
 Video options: `--kirpma` keeps frames without a visible pitch (default: they are cut out),
 `--top-goster` draws the ball on the map, `--yumusatma-yok` disables the homography filter, tracking-based
 smoothing and trails (each frame independent), `--tek-gecis` disables the shot-level refinement (one pass, past frames only), `--kesme-esigi` scene-cut threshold (0–1), `--yolo yolov8m.pt` for the larger detector.
@@ -103,11 +108,13 @@ Smoothing parameters are set in `src/takip.py`. Stability measurement: `python -
 
 ### Web interface
 
-The demo (English UI, minimal light theme) has two tabs:
+The demo (English UI, minimal light theme) has three tabs:
 
 * **Video**: choose a match (matches never seen in training are listed first) or upload a video, and set
   the start and duration (≤ 300 s). Off-pitch shots are always cut and the ball is not drawn. Layout (side
   by side or map only), models, processed frames per second and smoothing are under *More options*.
+* **Report**: heat maps, team shape and moments to watch for a match or an upload (duration 0 = whole video). The report
+  and the positions (CSV) can be saved. Uploaded files are deleted after about a day while the interface runs.
 * **Frame**: pick a hand-annotated frame from a validation/test match (the calibration error in metres
   is shown) or upload any image; models and the confidence threshold are under *More options*.
 
@@ -128,6 +135,13 @@ method on identical detections and tracks. Needs the videos and `data/labels/tak
 ```bash
 python -X utf8 src/cekim_olc.py                 # test matches + match 20
 python -X utf8 src/cekim_olc.py --gelistirme    # train + validation matches (parameters were chosen here)
+```
+
+### Match report and simple baselines
+
+```bash
+python -X utf8 src/analiz_dogruluk.py [--gelistirme]   # team centre, width and length against annotations
+python -X utf8 src/basit_taban.py                      # methods without neural networks on the same frames
 ```
 
 ### README figure
@@ -159,7 +173,8 @@ pytest
 | `tests/test_video_filters.py` | frame-rate scaling of all temporal parameters, homography filter (start-up, jump rejection, real pans, hold time), speed-adaptive smoothing, referee role voting, feet cut off by the image border |
 | `tests/test_team_colours.py` | team colour flicker in a simulated crowd with dropped and re-created track identities (viewer-side metric), identity handover rules |
 | `tests/test_jersey_model.py` | team separation with multi-coloured kits, correction after an identity swap, covered jerseys, a whole team mistaken for referees, masking of players in front |
-| `tests/test_shot_refinement.py` | one colour per player after an identity swap, short drop-outs filled and marked, no links between opponents or over long gaps, no smoothing lag |
+| `tests/test_shot_refinement.py` | one colour per player after an identity swap, short drop-outs filled and marked, no links between opponents or over long gaps, no smoothing lag, no doubled players in fast pans, memory released after each shot |
+| `tests/test_match_report.py` | kits matched across shots, change of ends, heat map independent of the camera, minimum number of players, report files |
 | `tests/test_pipeline.py` | scene-cut detection and the whole video pipeline on a synthetic clip, with the two networks replaced by stand-ins; README-figure window selection, visible pitch area and GIF writing |
 
 The same suite runs on every push (GitHub Actions, `.github/workflows/tests.yml`).

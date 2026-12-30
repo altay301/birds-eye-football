@@ -93,11 +93,23 @@ def parcalara_ayir(kareler: list[list], ceza: float, fps: float = 12.0, atla_m: 
         for t in ts:
             if t.ek.get("id") is not None and t.saha is not None:
                 izler.setdefault(t.ek["id"], []).append((n, t))
+    # Kamera hızla dönerken kalibrasyon bir an kayar ve BÜTÜN oyuncular birlikte atlar; bu, kimlik karışması değildir →
+    # sıçrama, sahnenin o karedeki ortak (medyan) kaymasına göre ölçülür.
+    adimlar: dict[int, list] = {}
+    for u in izler.values():
+        for (a, ta), (b, tb) in zip(u, u[1:]):
+            if b == a + 1:
+                adimlar.setdefault(b, []).append(np.subtract(tb.saha, ta.saha))
+    ortak = np.zeros((len(kareler), 2))
+    for b, v in adimlar.items():
+        if len(v) >= 6:
+            ortak[b] = np.median(v, axis=0)
     out = []
     for u in izler.values():
         s = viterbi(np.array([t.ek["l"] for _, t in u]), np.array([t.ek["w"] for _, t in u]), ceza)
         kare, p = np.array([n for n, _ in u]), np.array([t.saha for _, t in u])
-        sicradi = np.linalg.norm(np.diff(p, axis=0), axis=1) > atla_m + 8.0 * np.diff(kare) / fps
+        kayma = np.where((np.diff(kare) == 1)[:, None], ortak[kare[1:]], 0.0)
+        sicradi = np.linalg.norm(np.diff(p, axis=0) - kayma, axis=1) > atla_m + 8.0 * np.diff(kare) / fps
         sinir = [0, *(np.flatnonzero((np.diff(s) != 0) | sicradi) + 1), len(u)]
         out += [Parca(u[a:b]) for a, b in zip(sinir, sinir[1:])]
     return out
@@ -171,6 +183,36 @@ def ikizleri_at(zincirler: list[list[Parca]], yakin_m: float = 4.0) -> list[list
     return out
 
 
+def orulu_birlestir(zincirler: list[list[Parca]], yakin_m: float = 4.0) -> list[list[Parca]]:
+    """
+    Kamera hızla dönerken kalibrasyon titrer, tek oyuncunun izi çok parçaya bölünür ve parçalar İÇ İÇE geçen birkaç zincire
+    dağılabilir; her zincir arasını doldurunca aynı oyuncu haritada birkaç kez görünür. Ayırt edici özellik: bu zincirler
+    aynı sürede ve yakın yerdedir ama HİÇBİR karede birlikte tespit edilmemiştir → tek oyuncudur, birleştirilir.
+    """
+    def oz(z):
+        kare = np.array([n for q in z for n in q.kare])
+        s = np.argsort(kare)
+        return kare[s], np.array([x for q in z for x in q.p])[s]
+    z, o = list(zincirler), [oz(y) for y in zincirler]
+    i = 0
+    while i < len(z):
+        for j in range(i + 1, len(z)):
+            (ka, pa), (kb, pb) = o[i], o[j]
+            bas, son = max(ka[0], kb[0]), min(ka[-1], kb[-1])
+            if bas > son or np.intersect1d(ka, kb).size or not all(uyumlu(a, b) for a in z[i] for b in z[j]):
+                continue
+            t = np.arange(bas, son + 1)
+            fark = np.stack([np.interp(t, ka, pa[:, e]) - np.interp(t, kb, pb[:, e]) for e in (0, 1)], 1)
+            if np.median(np.linalg.norm(fark, axis=1)) < yakin_m:
+                z[i] = z[i] + z.pop(j)
+                o.pop(j)
+                o[i] = oz(z[i])
+                break
+        else:
+            i += 1
+    return z
+
+
 def iki_yonlu_yumusat(p: np.ndarray, beta: float, hiz_m: float) -> np.ndarray:
     """OyuncuTakipci'deki hıza duyarlı EMA, ileri ve geri yönde; ikisinin ortalaması."""
     def ema(q):
@@ -204,9 +246,14 @@ def parcayi_duzelt(kareler: list[list], fps: float, k: float, ceza: float = 0.8,
     Döner: oyuncu başına {'sinif', 'kare', 'p', 'dolgu'}. Tespitlerin sinif'i de oyuncunun kararıyla değiştirilir.
     """
     out = []
-    for z in ikizleri_at(bagla(parcalara_ayir(kareler, ceza * k, fps, atla_m), fps, bekle_sn, esik_m, hiz_ms, en_cok_m)):
+    parcalar = parcalara_ayir(kareler, ceza * k, fps, atla_m)
+    gorulen: dict[int, list[int]] = {}                      # takipçi kimliği → görüldüğü kareler
+    for q in parcalar:
+        gorulen.setdefault(q.iz, []).extend(q.kare)
+    for z in orulu_birlestir(ikizleri_at(bagla(parcalar, fps, bekle_sn, esik_m, hiz_ms, en_cok_m))):
         kare = np.array([n for q in z for n in q.kare])
-        p = np.array([x for q in z for x in q.p])
+        sira = np.argsort(kare)
+        kare, p = kare[sira], np.array([x for q in z for x in q.p])[sira]
         say: dict[str, int] = {}
         for q in z:
             say[q.tur] = say.get(q.tur, 0) + len(q.kare)
@@ -223,6 +270,8 @@ def parcayi_duzelt(kareler: list[list], fps: float, k: float, ceza: float = 0.8,
         q = np.stack([np.interp(tum, kare, p[:, e]) for e in (0, 1)], 1)
         q = iki_yonlu_yumusat(q, ema_olcekle(beta, k), hiz_m / k)
         son = min(len(kareler) - 1, int(tum[-1]) + round(tut_sn * fps))     # geri gelmeyen: kısa süre son yerinde
+        # İzi başka yerde süren oyuncu eski yerinde BEKLETİLMEZ: aynı kişi haritada iki kez görünürdü
+        son = min([son, *(n - 1 for n in gorulen[max(z, key=lambda q: q.kare[-1]).iz] if n > tum[-1])])
         ek = son - int(tum[-1])
         q = np.vstack([q, np.repeat(q[-1:], ek, 0)])
         tum = np.arange(kare[0], son + 1)
@@ -249,28 +298,39 @@ class CekimKaydi:
     harita noktalarını döndürür. Kullanım: her karede ekle(...), sonunda bitir().
     """
 
-    def __init__(self, fps: float, k: float = 1.0, **ayar):
-        self.fps, self.k, self.ayar = fps, k, ayar
+    def __init__(self, fps: float, k: float = 1.0, hafif: bool = False, **ayar):
+        # hafif: yalnızca noktalar gerekiyorsa (rapor) biten çekimin tespitleri ve hareket izleri saklanmaz
+        self.fps, self.k, self.hafif, self.ayar = fps, k, hafif, ayar
         self.kareler: list[dict] = []
+        self.out: list[list[dict]] = []
+        self.acik: list[int] = []                   # henüz bitmemiş çekimin kare numaraları
+        self.no = 0
 
     def ekle(self, kesme: bool, kal, yeniden_kuruldu: bool, tespitler: list, oyuncular: list[dict]) -> None:
+        if kesme:
+            self._kapat()
         for t in tespitler:
             if "forma" in t.ek:
                 t.ek["forma"] = t.ek["forma"].astype(np.float16)            # bellek: dakikada ~40 MB
-        self.kareler.append({"kesme": kesme, "var": kal is not None, "yeni": yeniden_kuruldu, "tes": tespitler,
-                             "top": [o for o in oyuncular if o["sinif"] == "top"]})
+        self.acik.append(len(self.kareler))
+        self.kareler.append({"var": kal is not None, "yeni": yeniden_kuruldu, "tes": tespitler})
+        self.out.append([o for o in oyuncular if o["sinif"] == "top"])
 
     def bitir(self) -> list[list[dict]]:
         """Kare başına haritada çizilecek [{'x','y','sinif','renk','id','iz','dolgu'}]; tespitler yerinde güncellenir."""
-        out: list[list[dict]] = [list(q["top"]) for q in self.kareler]
-        cekim: list[int] = []
-        no = 0
-        for n in range(len(self.kareler) + 1):
-            if n == len(self.kareler) or (self.kareler[n]["kesme"] and cekim):
-                no = self._cekim(cekim, out, no)
-                cekim = []
-            cekim.append(n)
-        return out
+        self._kapat()
+        return self.out
+
+    def _kapat(self) -> None:
+        """Biten çekimi hemen işler ve forma tanımlarını bırakır → bellek videonun değil en uzun çekimin boyuna bağlıdır."""
+        if self.acik:
+            self.no = self._cekim(self.acik, self.out, self.no)
+        for n in self.acik:
+            for t in self.kareler[n]["tes"]:
+                t.ek.pop("forma", None)
+            if self.hafif:
+                self.kareler[n]["tes"] = []
+        self.acik = []
 
     def _cekim(self, idx: list[int], out: list, no: int) -> int:
         kisi = {n: [t for t in self.kareler[n]["tes"] if t.sinif != "top"] for n in idx}
@@ -298,5 +358,6 @@ class CekimKaydi:
             iz = [(float(x), float(y)) for x, y in z["p"]]
             for i, n in enumerate(z["kare"]):
                 out[b[n]].append({"x": iz[i][0], "y": iz[i][1], "sinif": z["sinif"], "renk": renk.get(z["sinif"]),
-                                  "id": no, "iz": iz[max(0, i + 1 - iz_n):i + 1], "dolgu": bool(z["dolgu"][i])})
+                                  "id": no, "iz": [] if self.hafif else iz[max(0, i + 1 - iz_n):i + 1],
+                                  "dolgu": bool(z["dolgu"][i])})
         return no

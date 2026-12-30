@@ -566,28 +566,77 @@ position only (≤ 1.5 m), independent of identities:
 
 | Per 100 dots | Development (80 clips), one → two passes | **Test + match 20 (39 clips), one → two passes** |
 |---|---|---|
-| Colour change, all matched dots | 0.362 → 0.105 | **0.480 → 0.097** |
-| Colour change, no other dot within 2 m | 0.077 → 0 | **0.069 → 0** |
-| Disappears although its place is still in view | 2.12 → 0.43 | **2.44 → 0.56** |
-| Jumps > 1.5 m in one frame (count) | 811 → 17 | **384 → 4** |
+| Colour change, all matched dots | 0.362 → 0.115 | **0.480 → 0.143** |
+| Colour change, no other dot within 2 m | 0.077 → 0.007 | **0.069 → 0.004** |
+| Disappears although its place is still in view | 2.12 → 0.69 | **2.44 → 0.76** |
+| Jumps > 1.5 m in one frame (count) | 811 → 284 | **384 → 95** |
+
+**Correction.** The first version of the refinement reported 0.56 disappearances and 4 jumps on the held-out clips. Those
+two figures were too good. During fast pans the calibration slips and jitters; the first version cut the tracks there,
+kept old dots for half a second and spread one player over several interleaved chains, so a player could be drawn two to
+four times. The copies hid disappearances, and the new identities hid jumps, from this metric. Three changes followed:
+jumps are judged relative to the common shift of the scene, a player whose track continues elsewhere is not held at the
+old place, and chains that overlap but are never detected together are merged.
+
+| | Development, first → corrected version | Test + match 20, first → corrected version |
+|---|---|---|
+| Spurious points | 9.4 → 7.1 % | 10.2 → 7.8 % |
+| Estimated dots within 3 m of a team-mate's dot, per 100 (upper bound for doubled players) | 7.0 → 4.3 | 9.1 → 5.7 |
+
+Doubling is reduced, not eliminated: in the inspected scene two players could still appear twice, about half a metre apart.
 
 The refinement also must not invent players. On the annotated frames (ground truth projected with the pipeline's own
 homography, so calibration error is not included):
 
 | Annotated frame | Development, one → two passes | Test + match 20, one → two passes |
 |---|---|---|
-| Players found (≤ 3 m) | 94.2 → 94.3 % | 92.1 → 91.6 % |
-| Spurious points | 10.3 → 9.4 % | 12.1 → 10.2 % |
+| Players found (≤ 3 m) | 94.2 → 94.0 % | 92.1 → 91.0 % |
+| Spurious points | 10.3 → 7.1 % | 12.1 → 7.8 % |
 | Referees visible | 27 → 22 of 88 | 7 → 8 of 33 |
-| Team colour correct | 99.6 → 99.3 % | 99.7 → 99.7 % |
-| Position error, median / p90 | 0.17 / 0.37 → 0.11 / 0.31 m | 0.17 / 0.49 → 0.12 / 0.43 m |
+| Team colour correct | 99.6 → 99.3 % | 99.7 → 99.4 % |
+| Position error, median / p90 | 0.17 / 0.37 → 0.11 / 0.30 m | 0.17 / 0.49 → 0.12 / 0.41 m |
 
 * The colour changes that remain occur where two dots lie within 2 m. Inspected examples were opponents crossing, where
   the position-only matching pairs one player's dot with the other's; each chain itself has one colour by construction.
 * **What this does not solve:** a player whom the detector misses for longer than about 2 s is still absent from the
   map, and a player never detected is not added. Filled points are straight-line estimates.
 * The two-pass output uses future frames. It suits recorded video, not live use. The parameters were chosen on the
-  development clips and frozen before the held-out clips were evaluated once.
+  development clips. The held-out clips were evaluated three times: with the first version and after each of two
+  correction steps. The fault was found by looking at one moment of match 20, so match 20 is no longer fully independent
+  for this section. No existing parameter was changed; the merge distance (4 m) was set without tuning.
+
+### 8.8 Match report: are the team figures right?
+
+`src/analiz_dogruluk.py` runs the video pipeline around every box-annotated frame and compares the block of each team with
+the block computed from manual boxes, manual landmarks and team labels. Players whose team could not be told are removed
+from both sides. Only players in the picture count. At least 7 outfield players of the team must be shown.
+
+| Absolute error, median / 90th percentile | Development (89 team views) | **Test + match 20 (35 team views, 22 frames)** |
+|---|---|---|
+| Team centre | 0.96 / 3.57 m | **0.98 / 2.97 m** |
+| Width | 0.43 / 7.55 m | **0.31 / 7.82 m** |
+| Length | 0.37 / 5.41 m | **0.40 / 8.80 m** |
+
+The 90th percentiles rest on few cases and moved by several metres between versions of the pipeline. The tail comes from a missed player or one given to the wrong team. **Negative result:** dropping the outermost players,
+4 x standard deviation, the 10-90 percentile range and the mean absolute deviation did not remove it on the development
+matches, so the plain range was kept. The attacking direction was checked on match 20 only: the detected change of ends
+lies between 44:46 and 50:21 on the match clock, i.e. at half-time.
+
+### 8.9 Would something simpler do?
+
+`src/basit_taban.py`, same frames for all methods:
+
+| | Matches 11 + 12 | Match 20 |
+|---|---|---|
+| Calibration, median error: most typical training homography | 32.3 m | 31.7 m |
+| Calibration, median error: homography of the most similar training frame | 36.3 m | 46.5 m |
+| Calibration, median error: U-Net + RANSAC | **0.23 m** | **0.25 m** |
+| Frames within 1 m: both simple methods / U-Net | 0 % / **83 %** (41 frames) | 0 % / **94 %** (18 frames) |
+| Finding people, F1: non-green regions, tuned on training frames | 0.53 | 0.64 |
+| Finding people, F1: fine-tuned YOLOv8m | **0.88** | **0.92** |
+
+The 83 % counts every annotated frame with at least 4 points; section 4 states its own protocol. A classical
+line-matching calibration was not tested.
 
 ## 9. Video demo
 

@@ -17,6 +17,8 @@ area is what the camera sees. The clip was chosen automatically by camera covera
 > * Results **replicate on an independent match** added after development (PCK@10 90.9 %, < 1 m in 17 of 18 frames).
 > * End-to-end video system: highlights in, smooth bird's-eye video out — players within **0.41–0.43 m**
 >   (median) of manual ground truth, referees removed, off-pitch shots cut automatically.
+> * **Match report** from the same positions: heat maps corrected for what the camera saw, team shape and moments to
+>   watch, with measured error. Who it is for, the evidence and the open risks: [docs/product.md](docs/product.md).
 > * Synthetic pre-training matches 143 hand-annotated frames on its own and makes training stable across seeds.
 
 ## Quick start (CPU, no weights, about two minutes)
@@ -27,7 +29,7 @@ cd birds-eye-football
 python -m venv .venv
 source .venv/bin/activate                     # Windows: .venv\Scripts\activate
 pip install -r requirements-test.txt          # NumPy, OpenCV, SciPy, scikit-learn, Pillow, pytest
-pytest                                        # 58 tests, including the whole video pipeline on a synthetic clip
+pytest                                        # 70 tests, including the whole video pipeline on a synthetic clip
 python -X utf8 src/test_homografi.py          # calibration of a synthetic camera with a known answer
 python -X utf8 src/sentetik.py --ornek 6      # preview of the synthetic training-data generator
 ```
@@ -185,7 +187,7 @@ speed-adaptive smoothing (0.59 → 0.41 m) and the referee removal (68 % → 20 
 detected players (322 of 323; 93.1 % with the previous single-colour rule). Boxes whose team could not be told (5 %) are
 excluded, and the team labels were made by an AI assistant from image crops
 ([results §8.6](docs/results.md#86-team-colour-accuracy)). A second pass over each shot gives every player one colour and
-interpolates short detection gaps: dots that vanish while in view fall from 2.4 to 0.6 per 100
+interpolates short detection gaps: dots that vanish while in view fall from 2.4 to 0.8 per 100
 ([results §8.7](docs/results.md#87-continuity-colour-changes-disappearing-and-jumping-players)).
 
 ### 4.4 Player position: foot point versus box centre
@@ -232,6 +234,7 @@ python -X utf8 src/test_homografi.py          # geometry test with a known synth
 | Video stability | `python -X utf8 src/video_titreme.py` |
 | Detector training / evaluation | `python -X utf8 src/kutu_veri_hazirla.py` → `src/egit_tespit.py` → `src/tespit_degerlendir.py` |
 | Inference (image / video) | `python -X utf8 src/sistem.py --model models/unet_kp_gercek_v1.pt --video match.mp4` |
+| Match report (HTML, CSV) | `python -X utf8 src/analiz.py --video match.mp4` |
 | Web demo (English UI) | `python -X utf8 src/arayuz.py` → http://127.0.0.1:7860 |
 | README figure (bird's-eye GIF) | `python -X utf8 src/readme_gorsel.py` → `docs/images/demo.gif` |
 | Tests | `pytest` (CPU only, `requirements-test.txt`) |
@@ -244,8 +247,8 @@ are in Turkish; a glossary is provided in the usage guide.
 
 ```
 src/        implementation (geometry, data tools, models, evaluation, system, interface)
-tests/      pytest suite: pitch template, homography, temporal filters, end-to-end video pipeline
-docs/       method, annotation protocol, results, usage
+tests/      pytest suite: pitch template, homography, temporal filters, match report, end-to-end video pipeline
+docs/       method, annotation protocol, results, usage, product
 results/    evaluation outputs (JSON) and figures generated from them
 data/       match-level split (bolme.json) and list of video sources (raw_videos/kaynaklar.csv)
 ```
