@@ -123,7 +123,7 @@ python -X utf8 src/readme_gorsel.py --bas 62 --sure 8    # fixed window
 Writes `docs/images/demo.gif`, `demo.png` and `demo.json` (match, window, models). Match 20 is the
 independent test match that was added after development and never used for training or tuning. If no
 start is given, the clip is scanned at 2 fps. Among windows with no scene cut, the one with the highest
-share of frames with a homography is used; ties go to the widest shot (largest pitch area seen by the
+share of frames with a homography is used (90 % and above count as equal); among those, the widest shot wins (largest pitch area seen by the
 camera), so a wide view of open play is preferred over a close-up of the penalty box. The choice depends
 only on what the camera shows, not on measured accuracy. By default only the bird's-eye map is written, because broadcast frames are not
 redistributed. `--yan-yana` adds the broadcast frame, for your own use only.

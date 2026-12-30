@@ -8,7 +8,7 @@ gösterir. README'deki doğruluk sayıları zaten bütün test karelerinden öl�
 PENCERE SEÇİMİ (otomatik, --bas verilmezse): video saniyede 'tarama_fps' kare taranır; her karede saha
 noktaları + RANSAC homografisi bulunabildi mi ve kamera sahanın ne kadarını görüyor (m², görüntünün
 sahaya izdüşümü ile sahanın kesişimi) diye bakılır. Sahne kesmesi içermeyen 'sure' saniyelik pencerelerden
-homografinin en sık bulunduğu seçilir; eşitlikte kameranın ortalama en GENİŞ alanı gördüğü (yakın çekim
+homografinin en sık bulunduğu seçilir (%90 ve üstü eşit sayılır); bunlar arasından kameranın ortalama en GENİŞ alanı gördüğü (yakın çekim
 ceza sahası değil, oyunun yayıldığı geniş çekim). Seçim ÖLÇÜLEN DOĞRULUĞA göre değil, yalnızca
 "ana kamera mı, ne kadar geniş" ölçütüne göre yapılır.
 
@@ -83,7 +83,9 @@ def pencere_sec(model, video: Path, sure: float, tarama_fps: float = 2.0) -> tup
             continue
         oran = float(var[icinde].mean())
         ort_alan = float(alan[icinde].mean())
-        puan = (round(oran, 2), ort_alan)           # önce ana kamera oranı, eşitlikte görülen alan
+        # Önce ana kamera oranı; %90 ve üstü eşit sayılır (bir iki kaçan kare filtre tarafından
+        # doldurulur), aralarından kameranın en geniş alanı gördüğü seçilir.
+        puan = (round(min(oran, 0.9), 2), ort_alan)
         if puan > en_iyi_puan:
             en_iyi, en_iyi_puan, en_iyi_oran, en_iyi_alan = float(bas), puan, oran, ort_alan
     if en_iyi is None:
