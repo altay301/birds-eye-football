@@ -3,6 +3,9 @@
 This page answers six questions about the project as a product. Figures marked with a results file are measured by scripts
 in this repository. External claims carry a source. Where we have no evidence, the text says so.
 
+**Scope.** The software and its measurements are real. The company is hypothetical: this is a product case for a course.
+No customers were interviewed and none will be within the course; steps that need them describe what a real company would do.
+
 ## 1. What is it, and who is it for?
 
 **It turns ordinary football video, filmed by one main camera, into player positions on a pitch map and a match report.**
@@ -57,7 +60,7 @@ credentials.
 
 The strongest point is that we measure our own errors and publish them; a coach has to know when not to trust a figure.
 The weakest is that nobody here has worked inside a club or sold software. An investor should treat that as a reason to
-fund the ten conversations below, not a company.
+fund the ten conversations described below, not a company.
 
 **Why not something simpler?** We measured simpler methods on the same frames (`src/basit_taban.py`,
 `results/basit_taban.json`):
@@ -122,9 +125,9 @@ tried on the development matches and did not remove them. The report therefore s
 ## 6. Hard questions an investor would ask
 
 **Q1. Who has said they will pay for this?**
-Nobody yet. We have survey evidence of the barrier and no evidence of demand. Before building more, we would show the report
-to ten analysts at clubs below the top division, each with one of their own opponents. We continue if at least three ask
-for a second report without being prompted, and one agrees to a paid trial. If not, we stop or change the user.
+Nobody yet. We have survey evidence of the barrier and no evidence of demand. A real company would, before building more, show the report
+to ten analysts at clubs below the top division, each with one of their own opponents. It would continue if at least three ask
+for a second report without being prompted, and one agrees to a paid trial. If not, it should stop or change the user.
 
 **Q2. Veo and SkillCorner exist. Why would you win?**
 Against them on their own ground, we would not: Veo films a club's own matches, and SkillCorner is established in
@@ -152,7 +155,7 @@ stability, not accuracy. Width and length came out within 0.3 m of the single ru
 every loop, which the report cannot follow; it warned that the attacking direction was uncertain, as it should.
 We have no recording of a real full match. A match with more main-camera play may take longer.
 
-## Next steps, in order
+## If this became a company: next steps, in order
 
 1. Ten conversations with analysts (Q1). This decides whether the rest is worth doing.
 2. One partner club: full matches it owns, with consent, and GPS data if available.
