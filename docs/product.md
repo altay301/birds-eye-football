@@ -66,7 +66,7 @@ line-matching calibration was not tested; it would be a stronger opponent than t
 
 ## 4. What has been done
 
-* **Data:** 19 matches plus one added after development; 262 hand-annotated frames with 2,657 pitch points, 1,680 role
+* **Data:** 19 matches plus one added after development; 262 annotated frames with 2,657 pitch points, 1,680 role
   boxes, 6,600 synthetic images. The split is by match.
 * **Baselines:** YOLO-pose (landmarks), COCO YOLOv8m (people), one-pass tracking, and the simple methods above.
 
@@ -80,7 +80,7 @@ line-matching calibration was not tested; it would be a stronger opponent than t
 | Spurious dots | 12.1 % | **7.8 %** |
 
 **New for the product: is the report right?** The team figures were compared with hand-annotated frames of the held-out
-matches (`src/analiz_dogruluk.py`, 22 frames, 35 team views):
+matches (`src/analiz_dogruluk.py`, 22 frames, 35 team views). The team labels behind this check, and behind the team-colour figure above, were made by an AI assistant from image crops.
 
 | Figure in the report | Typical (median) error | Error exceeded in 1 of 10 cases |
 |---|---|---|

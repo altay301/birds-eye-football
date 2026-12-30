@@ -608,7 +608,8 @@ homography, so calibration error is not included):
 ### 8.8 Match report: are the team figures right?
 
 `src/analiz_dogruluk.py` runs the video pipeline around every box-annotated frame and compares the block of each team with
-the block computed from manual boxes, manual landmarks and team labels. Players whose team could not be told are removed
+the block computed from annotated boxes, annotated landmarks and team labels (the team labels were made by an AI
+assistant from image crops, section 8.6). Players whose team could not be told are removed
 from both sides. Only players in the picture count. At least 7 outfield players of the team must be shown.
 
 | Absolute error, median / 90th percentile | Development (89 team views) | **Test + match 20 (35 team views, 22 frames)** |
