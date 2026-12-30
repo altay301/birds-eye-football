@@ -124,6 +124,11 @@ def test_kareleri(kume: str = "test"):
 
 
 def tahmin_et(model_yolu: Path, kareler) -> list[list[dict]]:
+    if "rcnn" in Path(model_yolu).name:
+        from rcnn import Rcnn
+        model = Rcnn(Path(model_yolu))
+        oku = lambda k: cv2.imdecode(np.fromfile(str(k["goruntu"]), np.uint8), cv2.IMREAD_COLOR)
+        return [[{"xyxy": x, "guven": float(c), "sinif": model.names[int(s)]} for x, c, s in zip(*model.bul(oku(k), 0.001))] for k in kareler]
     from ultralytics import YOLO
     model = YOLO(str(model_yolu))
     adlar = model.names
@@ -217,6 +222,7 @@ def main():
     ap_.add_argument("--secim", nargs="+", help="VAL maçlarında model seçimi: verilen modellerin sınıf AP50'leri")
     ap_.add_argument("--yeni", action="store_true",
                      help="sonradan eklenen bağımsız maç (20); top etiketlenmediği için top metrikleri yok")
+    ap_.add_argument("--ek", default="", help="çıktı dosyası adına ek (ör. _rcnn: --temel YOLO, --model Faster R-CNN; 'coco' satırı --temel modelidir)")
     args = ap_.parse_args()
     if args.secim:
         val_secimi(args.secim)
@@ -260,7 +266,7 @@ def main():
         nokta = f("yeni", range(len(kareler))) - f("coco", range(len(kareler)))
         ci = [float(np.percentile(farklar, 2.5)), float(np.percentile(farklar, 97.5))]
         sonuc["farklar"][ad] = {"fark": float(nokta), "ci95": ci, "anlamli": bool(ci[0] > 0 or ci[1] < 0)}
-    cikti = "tespit_yeni.json" if args.yeni else "tespit.json"
+    cikti = ("tespit_yeni" if args.yeni else "tespit") + args.ek + ".json"
     (PROJE / "results" / cikti).write_text(json.dumps(sonuc, indent=2, ensure_ascii=False), encoding="utf-8")
 
     print(f"Test: {len(kareler)} kare ({'maç 20, bağımsız' if args.yeni else 'maç 04, 11, 12'})\n")

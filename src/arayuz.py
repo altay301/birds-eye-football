@@ -2,10 +2,11 @@
 arayuz.py — Projenin tarayıcıda çalışan demo arayüzü (Gradio, İngilizce metinler)
 ================================================================================
 
-İki sekme:
+Üç sekme:
   * Match highlights → bird's-eye video (sistem.video_isle): video karelere ayrılır, her kare işlenir,
      sonuç tarayıcıda oynayan bir videoya yazılır (results\\sistem\\arayuz\\). Saha görünmeyen sahneler
      her zaman kırpılır, top haritada gösterilmez (projenin amacı oyuncu konumları).
+  * Report: aynı hattın noktalarından ısı haritası, takım ölçüleri, izlenecek anlar (analiz.py) + CSV.
   * Single frame: aşağıdaki adımlar + elle etiketli karelerde gerçek hata ölçümü.
 
 Bir yayın karesi seç (hazır listeden ya da kendi görüntünü yükle) → sistem:
@@ -48,6 +49,7 @@ SAHA_MODELLERI = {
     "YOLOv8-pose · fine-tuned (baseline)": "saha_kp_gercek_v2.pt",
 }
 OYUNCU_MODELLERI = {"Fine-tuned YOLOv8m · player / goalkeeper / referee": "tespit_futbol_v3_1536.pt",
+                    "Faster R-CNN · slower, no Ultralytics needed": "tespit_rcnn_v2.pt",
                     "YOLOv8m · COCO (baseline)": "yolov8m.pt", "YOLOv8n · COCO (fast)": "yolov8n.pt"}
 OYUNCU_MODELLERI = {k: v for k, v in OYUNCU_MODELLERI.items() if (PROJE / "models" / v).exists()}
 _onbellek: dict = {}
@@ -212,6 +214,32 @@ def video_calistir(hazir_ad, yuklenen, bas, sure, model_ad, oyuncu_ad, hedef_fps
     ])
 
 
+def rapor_calistir(hazir_ad, yuklenen, bas, sure, model_ad, oyuncu_ad, ilerleme=gr.Progress()):
+    """Maç raporu (analiz.py): HTML önizleme + indirilecek rapor ve konum tablosu."""
+    from analiz import RAPOR, raporu_yaz
+    from sistem import video_isle
+    yol = Path(yuklenen) if yuklenen else VIDEOLAR.get(hazir_ad)
+    bos = gr.DownloadButton(visible=False)
+    if yol is None:
+        return "", bos, bos, log([("", "Select a match or upload a video.", "uyari")])
+    ilerleme(0, desc="Loading models…")
+    kayit: list[dict] = []
+    s = video_isle(saha_modeli(model_ad, 0.5), yol, None, bas=float(bas or 0), sure=float(sure) if sure else None,
+                   yolo=OYUNCU_MODELLERI[oyuncu_ad], kayit=kayit, ilerleme=lambda o, m: ilerleme(o, desc=m))
+    klasor = RAPOR / f"{yol.stem[:40]}_{int(bas or 0)}s_{time.strftime('%H%M%S')}"
+    baslik = Path(yuklenen).stem if yuklenen else ADLAR.get(yol.stem, yol.stem)
+    r = raporu_yaz(kayit, klasor, baslik)
+    if "hata" in r:
+        return "", bos, bos, log([("", r["hata"], "uyari")])
+    import html
+    sayfa = html.escape((klasor / "report.html").read_text(encoding="utf-8"), quote=True)
+    return (f'<iframe title="Match report" sandbox srcdoc="{sayfa}" style="width:100%;height:1100px;border:0"></iframe>',
+            gr.DownloadButton(value=str(klasor / "report.html"), visible=True),
+            gr.DownloadButton(value=str(klasor / "positions.csv"), visible=True),
+            log([("Input", f"{r['input_s']:.0f} s, {len(r['shots'])} shots"),
+                 ("Used", f"{r['used_s']:.0f} s of main-camera play", "vurgu"), ("Time", f"{s['sure_sn']:.0f} s")]))
+
+
 def log(satirlar: list[tuple]) -> str:
     """Sade metin çıktısı: hizalı 'Anahtar  değer' satırları (anahtar boşsa sadece cümle)."""
     import html
@@ -320,7 +348,9 @@ def _yuklendi(yol, tur: str):
     return str(yol), log([("Loaded", Path(yol).name), ("", "Press Run to process it.")])
 
 
-with gr.Blocks(title="Bird's-Eye Football") as demo:
+# delete_cache: yüklenen videolar en geç bir gün sonra diskten silinir. GPU: aynı anda tek iş (8 GB).
+GPU = dict(concurrency_id="gpu", concurrency_limit=1)
+with gr.Blocks(title="Bird's-Eye Football", delete_cache=(3600, 86400)) as demo:
     gr.HTML(BASLIK)
     with gr.Tab("Video"):
         with gr.Row():
@@ -347,9 +377,30 @@ with gr.Blocks(title="Bird's-Eye Football") as demo:
             with gr.Column(scale=3):
                 v_sonuc = gr.Video(show_label=False, autoplay=True, height=560, elem_id="cikti")
         v_calis.click(video_calistir, [v_hazir, v_yuklenen, v_bas, v_sure, v_model, v_oyuncu, v_fps, v_gorunum,
-                                       v_yumusat], [v_sonuc, v_ozet])
+                                       v_yumusat], [v_sonuc, v_ozet], **GPU)
         v_yukle.upload(lambda y: _yuklendi(y, "video"), v_yukle, [v_yuklenen, v_ozet])
         v_hazir.change(lambda: None, None, v_yuklenen)        # listeden seçilince yüklenen dosya bırakılır
+
+    with gr.Tab("Report"):
+        with gr.Row():
+            with gr.Column(scale=1, min_width=320):
+                r_hazir = gr.Dropdown(list(VIDEOLAR), value=v_hazir.value, label="Match")
+                with gr.Row():
+                    r_bas = gr.Number(value=0, minimum=0, label="Start (s)", min_width=80)
+                    r_sure = gr.Number(value=0, minimum=0, label="Duration (0 = all)", min_width=80)
+                with gr.Row():
+                    r_calis = gr.Button("Run", variant="primary", min_width=60)
+                    r_yukle = gr.UploadButton("Upload", file_types=["video"], type="filepath", min_width=60)
+                r_ozet = gr.HTML(log([("", "Heat maps, team shape and moments to watch.")]))
+                r_html = gr.DownloadButton("Save report", visible=False)
+                r_csv = gr.DownloadButton("Save positions (CSV)", visible=False)
+                r_yuklenen = gr.State(None)
+            with gr.Column(scale=3):
+                r_sonuc = gr.HTML(elem_id="rapor")
+        r_calis.click(rapor_calistir, [r_hazir, r_yuklenen, r_bas, r_sure, v_model, v_oyuncu],
+                      [r_sonuc, r_html, r_csv, r_ozet], **GPU)
+        r_yukle.upload(lambda y: _yuklendi(y, "video"), r_yukle, [r_yuklenen, r_ozet])
+        r_hazir.change(lambda: None, None, r_yuklenen)
 
     with gr.Tab("Frame"):
         with gr.Row():
@@ -373,13 +424,13 @@ with gr.Blocks(title="Bird's-Eye Football") as demo:
 
         girdiler = [hazir, yuklenen, model_ad, oyuncu_ad, esik]
         ciktilar = [nokta_gorsel, sonuc, ozet]
-        calis.click(calistir, girdiler, ciktilar)
-        hazir.change(lambda: None, None, yuklenen).then(calistir, girdiler, ciktilar)
-        yukle.upload(lambda y: str(y) if y else None, yukle, yuklenen).then(calistir, girdiler, ciktilar)
+        calis.click(calistir, girdiler, ciktilar, **GPU)
+        hazir.change(lambda: None, None, yuklenen).then(calistir, girdiler, ciktilar, **GPU)
+        yukle.upload(lambda y: str(y) if y else None, yukle, yuklenen).then(calistir, girdiler, ciktilar, **GPU)
         rastgele.click(lambda: (str(np.random.choice(list(HAZIR))), None), None, [hazir, yuklenen])
-        demo.load(calistir, girdiler, ciktilar)
+        demo.load(calistir, girdiler, ciktilar, **GPU)
 
 if __name__ == "__main__":
     import sys
     demo.launch(server_name="127.0.0.1", server_port=7860, inbrowser="--tarayici-acma" not in sys.argv,
-                allowed_paths=[str(VIDEO_CIKTI)], theme=TEMA, css=CSS)
+                allowed_paths=[str(VIDEO_CIKTI), str(PROJE / "results" / "rapor")], theme=TEMA, css=CSS)
