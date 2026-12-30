@@ -4,6 +4,11 @@
 
 [![tests](https://github.com/altay301/birds-eye-football/actions/workflows/tests.yml/badge.svg)](https://github.com/altay301/birds-eye-football/actions/workflows/tests.yml)
 
+<p align="center"><a href="docs/trailer.mp4"><img src="docs/images/trailer.jpg" width="640" alt="Trailer: match video next to the bird's-eye map (click to play)"></a></p>
+
+*Trailer (45 s, click to play). The overlays and the map are the system's own output on passages where it works well. Footage:
+SoccerTrack v2 (Scott et al.), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), reframed with a virtual camera.*
+
 <p align="center"><img src="docs/images/demo.png" width="640" alt="Bird's-eye map produced by the video pipeline"></p>
 
 *Output of the video pipeline on match 20, an independent test match that was added after development and
@@ -258,10 +263,17 @@ data/       match-level split (bolme.json) and list of video sources (raw_videos
 
 The source videos are publicly available highlight videos; their URLs, competitions and venues are listed
 in `data/raw_videos/kaynaklar.csv`. Broadcast footage and frames are copyrighted by the broadcasters and
-are not redistributed. The annotations and trained weights are available to the course instructors on
+are not redistributed. The trailer uses openly licensed footage instead (SoccerTrack v2, CC BY 4.0). The annotations and trained weights are available to the course instructors on
 request. Synthetic data can be regenerated with the provided generator. For part of the training and validation
 data a pre-labelling procedure was used (§3); every annotation file records the mode by which it was
 produced.
+
+## AI assistance
+
+The code in this repository was written mostly by an AI assistant (Claude). I led the project: I formulated the
+problem, annotated the data, directed the experiments and evaluation, and decided what to build, keep or drop.
+Some training and validation frames were pre-labelled by the assistant and then reviewed by me; the team labels used to check
+team colours were made by the assistant (§4.3).
 
 ## References
 
