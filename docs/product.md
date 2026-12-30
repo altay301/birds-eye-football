@@ -116,7 +116,7 @@ tried on the development matches and did not remove them. The report therefore s
 | **Ethics and law** | Broadcast footage is protected by copyright | No footage in the repository or in the report; users bring video they may use | Legal advice before any sale |
 | | Player data can be personal data | No faces, names or identities; processing stays on the user's computer; uploads are deleted after about a day while the interface runs | Consent process, especially for minors; data protection review |
 | | Figures could be used to judge a player | Team figures only, no player ranking | |
-| **Time and cost** | Processing takes about 1.3 times the length of the video | The report skips drawing; memory now depends on the longest shot, not on the whole match | A smaller detector; a 90-minute file has not been tested |
+| **Time and cost** | Processing takes about 1.3 times the length of the video | The report skips drawing; memory now depends on the longest shot, not on the whole match. A 90-minute load test finished in 1 h 53 min with a peak of 1.7 GB | A smaller detector; a real full match |
 | **Licence** | The detector uses Ultralytics YOLO: AGPL-3.0, or an Enterprise licence for a closed product [6] | Known and documented; only the detector depends on it | Buy the licence, open the source or replace the detector |
 
 ## 6. Hard questions an investor would ask
@@ -146,7 +146,11 @@ checks the video.
 
 **Q6. What does one match cost to process?**
 No cloud service is needed. Measured on a laptop with an RTX 4070: 442 s for a report on a 328 s video,
-with 2.0 GB of memory. At that rate a 90-minute recording would take about two hours, which is acceptable overnight but not at half-time. We have not run one.
+with 2.0 GB of memory. A 90-minute load test took 1 h 53 min with a peak of 1.7 GB: acceptable overnight, not at half-time.
+The load test repeats the match 20 highlights until they fill 90 minutes (974 shots), so it checks time, memory and
+stability, not accuracy. Width and length came out within 0.3 m of the single run. The half-time change repeats with
+every loop, which the report cannot follow; it warned that the attacking direction was uncertain, as it should.
+We have no recording of a real full match. A match with more main-camera play may take longer.
 
 ## Next steps, in order
 
