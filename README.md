@@ -1,6 +1,5 @@
 # Bird's-Eye View Player Localization from Football Broadcast Images
 
-*Course project — Neural Networks, 2026*
 
 [![tests](https://github.com/altay301/birds-eye-football/actions/workflows/tests.yml/badge.svg)](https://github.com/altay301/birds-eye-football/actions/workflows/tests.yml)
 
