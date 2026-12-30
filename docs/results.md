@@ -357,13 +357,25 @@ label changes are largely attributable to identity switches of the tracker when 
 identity. It cannot see what a viewer sees when the tracker loses a player and re-creates the track under a
 new identity, the new dot can appear in the other team's colour. In the README clip of match 20 (a crowded
 penalty box), dots matched by position between consecutive GIF frames changed team colour 42 times in 99 frames
-(about 2.7 per 100 dot-frames). The identity handover and delayed colouring of new tracks (method §7) target
-this. `src/takim_tutarlilik.py` now also reports the viewer-side metric (*görünen değişim*: dots matched
-across frames by pitch position) and compares three settings. In a simulation of a crowd with dropped and
-re-created identities and 12 % wrong jersey measurements (`tests/test_team_colours.py`, 3 seeds), the
-visible flicker fell from 0.36–0.55 to 0.08–0.16 changes per 100 dot-frames. **Not yet measured on real
-clips**: run `src/takim_tutarlilik.py` (writes `results/takim_tutarlilik_devir.json`). Identity *swaps*
-between two players that cross remain unaddressed.
+(about 2.7 per 100 dot-frames). Identity handover with delayed colouring of new tracks (method §7) was written
+to target this. In a simulation of a crowd with dropped and re-created identities and 12 % wrong jersey
+measurements (`tests/test_team_colours.py`, 3 seeds), it reduced the visible flicker from 0.36–0.55 to
+0.08–0.16 changes per 100 dot-frames.
+
+**Negative result on real clips.** `src/takim_tutarlilik.py` measures the viewer-side metric (dots matched
+across frames by pitch position) on the three test clips (`results/takim_tutarlilik_devir.json`):
+
+| Clip | Visible team-colour changes per 100 matched dots: per-frame | track-level | track-level + handover |
+|---|---|---|---|
+| 12 (60–100 s) | 1.01 | **0.72** | 0.74 |
+| 11 (90–130 s) | 0.56 | **0.49** | **0.49** |
+| 04 (120–160 s) | 1.09 | 0.69 | **0.66** |
+
+Handover does not reduce the visible changes, although it was applied 32–73 times per clip. On an 8 s clip of
+match 20 (210.7–218.7 s) the count was 7 with and without it, while the number of matched team-coloured dots
+fell from 1,493 to 1,289. The gain in simulation therefore did not transfer, and the option is **off by
+default**; all other results in this document were obtained without it. The cause of the remaining changes was
+not isolated; identity *swaps* between two players that cross are one candidate and remain unaddressed.
 
 Caveats: these clips were also used while developing this step (the hysteresis, asymmetric role rule and
 goalkeeper rules were added after inspecting them; the role threshold itself was derived from validation-frame

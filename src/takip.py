@@ -23,8 +23,8 @@ Tek kare yöntemi her kareyi bağımsız işler → videoda üç tür titreme ol
      * Sahnenin ilk karesinde K-means ile 2 takım merkezi (Lab) bulunur; sonraki karelerde her oyuncu
        en yakın merkeze atanır, merkezler yavaşça güncellenir → renkler kareden kareye sabit.
      * Her iki merkeze de uzak renk → "diger" (hakem vb.). Kimlik başına çoğunluk oyu.
-     * Yeni bir izin takımı ancak birkaç oy biriktikten sonra gösterilir (o zamana kadar soluk).
-  4) KimlikEsleyici (ByteTrack'in önünde)
+     * ilk_oy > 1 ise yeni bir izin takımı ancak o kadar oy birikince gösterilir (varsayılan 1: hemen).
+  4) KimlikEsleyici (ByteTrack'ten sonra; varsayılan KAPALI, bkz. docs/results.md §8.1)
      * Kalabalıkta ByteTrack oyuncuyu kaybedip ona YENİ kimlik verir. Yeni kimliğin oy geçmişi olmadığından
        rengi tek karenin forma ölçümüyle belirlenir ve aynı yerdeki nokta takım rengi değiştirir; eski
        kimlik de birkaç kare son konumunda tutulduğu için aynı yerde iki nokta görünür. Çözüm: az önce
@@ -267,7 +267,7 @@ class TakimAtayici:
 
     def __init__(self, guncelleme: float = 0.05, diger_carpan: float = 3.5, oy: int = 30,
                  kararli: bool = True, fark: int = 4, rol_esik: float = 0.25, kaleci_m: float = 25.0,
-                 hakem_renk_m: float = 15.0, rol_pencere: int = 60, ilk_oy: int = 3, k: float = 1.0):
+                 hakem_renk_m: float = 15.0, rol_pencere: int = 60, ilk_oy: int = 1, k: float = 1.0):
         # k = işlenen fps / 12 (bkz. ema_olcekle): EMA'lar ve kare sayıları aynı SÜREYE denk gelsin.
         self.guncelleme, self.diger_carpan, self.kararli = ema_olcekle(guncelleme, k), diger_carpan, kararli
         self.fark = _n(fark, k)

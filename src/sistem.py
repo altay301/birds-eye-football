@@ -214,7 +214,7 @@ class VideoHatti:
 
     def __init__(self, model, yolo: str = "yolov8n.pt", yumusat: bool = True, top_goster: bool = False,
                  kararli_takim: bool = True, hiz_m: float | None = 1.0, fps: float = 12.0,
-                 kimlik_esle: bool = True):
+                 kimlik_esle: bool = False):
         # top_goster=False: top haritada gösterilmez. Hazır model topu karelerin ~%59'unda bulur, yanlış
         # tespitler olur ve havadaki top homografi yüzünden metrelerce kayar → haritada titrek görünür.
         # fps: GERÇEKTEN işlenen kare hızı. Bütün kare başına ayarlar 12 fps'de seçildi; k = fps/12 ile
@@ -223,7 +223,8 @@ class VideoHatti:
         k = fps / 12.0
         self.filtre, self.takipci = HomografiFiltresi(k=k), OyuncuTakipci(hiz_m=hiz_m, k=k)
         # kimlik_esle: kaybolup yeni kimlikle dönen oyuncu önceki kimliğini (takım oyu, yumuşatma) devralır;
-        # gerçekten yeni bir izin takım rengi birkaç oy birikince gösterilir. False → önceki davranış.
+        # gerçekten yeni bir izin takım rengi birkaç oy birikince gösterilir. Varsayılan KAPALI: simülasyonda
+        # işe yaradı ama gerçek kliplerde görünen renk değişimini azaltmadı (docs/results.md §8.1).
         self.takim = TakimAtayici(kararli=kararli_takim, k=k, ilk_oy=3 if kimlik_esle else 1)
         self.esleyici = KimlikEsleyici(k=k) if kimlik_esle else None
         self.izleyici = izleyici_ayari(k)

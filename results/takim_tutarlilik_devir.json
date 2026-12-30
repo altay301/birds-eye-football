@@ -1,0 +1,83 @@
+{
+  "12_gxsTs2qtV8A@60s/kare": {
+    "iz_kare": 6007,
+    "degisim_100": 2.1308473447644416,
+    "gorunen_degisim_100": 1.0067114093959733,
+    "gorunen_cift": 4768,
+    "kimlik_devri": 0,
+    "haritada_diger_orani": 0.02180789079407358,
+    "gizlenen_orani": 0.07258198768103878
+  },
+  "12_gxsTs2qtV8A@60s/iz": {
+    "iz_kare": 6007,
+    "degisim_100": 1.2984851007158316,
+    "gorunen_degisim_100": 0.7207971168115328,
+    "gorunen_cift": 4717,
+    "kimlik_devri": 0,
+    "haritada_diger_orani": 0.0,
+    "gizlenen_orani": 0.10104877642750125
+  },
+  "12_gxsTs2qtV8A@60s/iz+devir": {
+    "iz_kare": 5532,
+    "degisim_100": 2.151120751988431,
+    "gorunen_degisim_100": 0.7371007371007371,
+    "gorunen_cift": 4070,
+    "kimlik_devri": 73,
+    "haritada_diger_orani": 0.0,
+    "gizlenen_orani": 0.07736804049168475
+  },
+  "11_gsDyRUL4KX0@90s/kare": {
+    "iz_kare": 6166,
+    "degisim_100": 2.821926694777814,
+    "gorunen_degisim_100": 0.5648441030275644,
+    "gorunen_cift": 4426,
+    "kimlik_devri": 0,
+    "haritada_diger_orani": 0.08465780084333442,
+    "gizlenen_orani": 0.08790139474537788
+  },
+  "11_gsDyRUL4KX0@90s/iz": {
+    "iz_kare": 6166,
+    "degisim_100": 0.9568602011028219,
+    "gorunen_degisim_100": 0.49092849519743864,
+    "gorunen_cift": 4685,
+    "kimlik_devri": 0,
+    "haritada_diger_orani": 0.0,
+    "gizlenen_orani": 0.13331170937398637
+  },
+  "11_gsDyRUL4KX0@90s/iz+devir": {
+    "iz_kare": 5782,
+    "degisim_100": 2.6634382566585955,
+    "gorunen_degisim_100": 0.490449148167269,
+    "gorunen_cift": 3874,
+    "kimlik_devri": 66,
+    "haritada_diger_orani": 0.0,
+    "gizlenen_orani": 0.13057765479072986
+  },
+  "04_UDsByIrG9GE@120s/kare": {
+    "iz_kare": 3332,
+    "degisim_100": 1.7707082833133254,
+    "gorunen_degisim_100": 1.0892480674631062,
+    "gorunen_cift": 2846,
+    "kimlik_devri": 0,
+    "haritada_diger_orani": 0.022809123649459785,
+    "gizlenen_orani": 0.0033013205282112846
+  },
+  "04_UDsByIrG9GE@120s/iz": {
+    "iz_kare": 3332,
+    "degisim_100": 0.45018007202881155,
+    "gorunen_degisim_100": 0.693721817551162,
+    "gorunen_cift": 2883,
+    "kimlik_devri": 0,
+    "haritada_diger_orani": 0.0,
+    "gizlenen_orani": 0.023709483793517408
+  },
+  "04_UDsByIrG9GE@120s/iz+devir": {
+    "iz_kare": 3166,
+    "degisim_100": 1.9898926089703095,
+    "gorunen_degisim_100": 0.6636250518457072,
+    "gorunen_cift": 2411,
+    "kimlik_devri": 32,
+    "haritada_diger_orani": 0.0,
+    "gizlenen_orani": 0.02021478205938092
+  }
+}
