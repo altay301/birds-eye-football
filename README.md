@@ -4,6 +4,13 @@
 
 [![tests](https://github.com/altay301/birds-eye-football/actions/workflows/tests.yml/badge.svg)](https://github.com/altay301/birds-eye-football/actions/workflows/tests.yml)
 
+<p align="center"><img src="docs/images/demo.png" width="640" alt="Bird's-eye map produced by the video pipeline"></p>
+
+*Output of the video pipeline on match 20, an independent test match that was added after development and
+never used for training or tuning. Dots are players coloured by team, referees are removed and the light
+area is what the camera sees. The clip was chosen automatically by camera coverage, not by accuracy
+(`src/readme_gorsel.py`). Broadcast frames are not shown because they are not redistributed.*
+
 > **Highlights**
 > * Pitch calibration from a single broadcast frame with a median error of **0.22 m**; **5×** the landmark
 >   accuracy of a YOLOv8-pose baseline trained on the same data (PCK@10 80.6 % vs. 15.6 %).
