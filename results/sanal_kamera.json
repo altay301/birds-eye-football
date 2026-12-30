@@ -1,0 +1,43 @@
+{
+ "video": "sanal_117093.mp4",
+ "video_sn": 239.0,
+ "islem_sn": 282,
+ "sahne_kesmesi": 0,
+ "reddedilen_sicrama": 157,
+ "kare": 2988,
+ "haritalanan": 2987,
+ "hata_m_p50_p90_p99": [
+  0.67,
+  1.46,
+  3.07
+ ],
+ "oran_1m_alti": 0.747,
+ "oran_2m_alti": 0.96,
+ "oran_5m_ustu": 0.0037,
+ "bakis_x": {
+  "0-35 m": {
+   "kare": 335,
+   "hata_m_p50_p90_p99": [
+    0.82,
+    1.9,
+    5.17
+   ]
+  },
+  "35-70 m": {
+   "kare": 1758,
+   "hata_m_p50_p90_p99": [
+    0.56,
+    1.1,
+    3.09
+   ]
+  },
+  "70-105 m": {
+   "kare": 895,
+   "hata_m_p50_p90_p99": [
+    0.94,
+    1.63,
+    2.83
+   ]
+  }
+ }
+}

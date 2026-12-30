@@ -175,6 +175,7 @@ pytest
 | `tests/test_jersey_model.py` | team separation with multi-coloured kits, correction after an identity swap, covered jerseys, a whole team mistaken for referees, masking of players in front |
 | `tests/test_shot_refinement.py` | one colour per player after an identity swap, short drop-outs filled and marked, no links between opponents or over long gaps, no smoothing lag, no doubled players in fast pans, memory released after each shot |
 | `tests/test_match_report.py` | kits matched across shots, change of ends, heat map independent of the camera, minimum number of players, report files |
+| `tests/test_virtual_camera.py` | rendered virtual camera agrees with the homography it reports; alignment error measure |
 | `tests/test_pipeline.py` | scene-cut detection and the whole video pipeline on a synthetic clip, with the two networks replaced by stand-ins; README-figure window selection, visible pitch area and GIF writing |
 
 The same suite runs on every push (GitHub Actions, `.github/workflows/tests.yml`).
