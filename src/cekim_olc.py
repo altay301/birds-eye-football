@@ -16,8 +16,11 @@ konumuna göre eşleştirilir (Macar algoritması, en fazla 1.5 m):
                   Yan yana duran iki oyuncuyu da sayar → üst sınırdır, sürümleri karşılaştırmaya yarar
   sahne atlaması: art arda iki karede eşleşen bütün noktaların medyan kayması > 0.7 m (kamera kaymasının haritadaki izi)
   atlama        : aynı kimlikli noktanın bir karede 1.5 m'den fazla yer değiştirmesi (≥ 18 m/sn: gerçek olamaz)
+  rol değişimi  : eşleşen noktalardan rolü (takım / kaleci / hakem / soluk) değişenler
+  titreme       : aynı kimlikli noktanın art arda üç karedeki ikinci farkının ortalaması (m)
 DOĞRULUK (etiketli karede): doldurulan noktaların uydurma olmadığını ve rengin doğru kaldığını denetler. Gerçek ayak
 noktaları sahaya HATTIN KENDİ homografisiyle taşınır (homografi hatası burada ölçülmez, bkz. oyuncu_harita_olc.py):
+"gerçek konum" sütunu aynı noktaları ELLE etiketli saha noktalarından kurulan homografiyle ölçer (oyuncu_harita_olc.py gibi).
   bulma, sahte nokta, görünen hakem (3 m içinde eşleşme); takım rengi (kutu IoU ≥ 0.5, data/labels/takimlar.json).
 
 Kullanım:  .venv\\Scripts\\python.exe -X utf8 src\\cekim_olc.py                (test + maç 20)
@@ -36,7 +39,8 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 
 from cekim import CekimKaydi
-from homografi import noktalari_donustur
+import pitch
+from homografi import homografi_hesapla, noktalari_donustur
 from keypoint_tahmin import model_yukle, oku
 from sistem import VideoHatti, islenen_fps, olcek_k, video_kareleri
 from takim_dogruluk import KUTU, PROJE, TAKIM, VIDEO, YOLO, iou
@@ -67,6 +71,11 @@ def sureklilik(kareler: list[dict], noktalar: list[list[dict]]) -> dict:
         sonraki = kareler[n + 1]
         if kareler[n]["H"] is None or sonraki["H"] is None or sonraki["kesme"] or sonraki["yeni"] or not goster[n]:
             continue
+        u, v = ([o for o in noktalar[m] if o["sinif"] != "top"] for m in (n, n + 1))
+        if u and v:
+            for i, j in _esle(np.linalg.norm(_xy(u)[:, None] - _xy(v)[None], axis=2), ES_M).items():
+                s["rol_cift"] += 1
+                s["rol"] += u[i]["sinif"] != v[j]["sinif"] and not {u[i]["sinif"], v[j]["sinif"]} <= set(TAKIM)
         a, b = goster[n], goster[n + 1]
         kimlik = {o["id"]: o for o in b}
         for o in a:
@@ -96,7 +105,22 @@ def sureklilik(kareler: list[dict], noktalar: list[list[dict]]) -> dict:
                 if (D[i] < 2).sum() == 1 and (D[:, es[i]] < 2).sum() == 1:
                     s["yalniz_cift"] += 1
                     s["yalniz_renk"] += farkli
-    return {k: int(v) for k, v in s.items()}
+    s = {k: int(v) for k, v in s.items()}
+    yer = [{o["id"]: np.array([o["x"], o["y"]]) for o in ns if o["sinif"] != "top"} for ns in noktalar]
+    fark = [float(np.linalg.norm(a[i] - 2 * b[i] + c[i])) for a, b, c in zip(yer, yer[1:], yer[2:]) for i in a if i in b and i in c]
+    return s | {"titreme_n": len(fark), "titreme_toplam": sum(fark)}
+
+
+def etiket_homografisi(e: Path) -> np.ndarray | None:
+    """Karenin elle etiketli saha noktalarından homografi (etiketli karenin piksellerinden sahaya); yoksa None."""
+    yol = PROJE / "data" / "labels" / "noktalar" / e.parent.name / e.name
+    d = json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else {"durum": "yok"}
+    if d.get("durum", "etiketli") != "etiketli":
+        return None
+    try:
+        return homografi_hesapla(np.array([p["px"] for p in d["noktalar"]]), pitch.NOKTA_KOORD[[p["id"] for p in d["noktalar"]]]).H
+    except (ValueError, IndexError):
+        return None
 
 
 def dogruluk(kare: dict, noktalar: list[dict], kisiler: list[tuple], gercek: list[tuple]) -> dict:
@@ -155,6 +179,8 @@ def parcayi_isle(model, e: Path, takimlar: list[dict], dedektor: str = YOLO, ken
         if gercek:
             for ad, ns in (("tek", tek[K]), ("iki", iki[K])):
                 out[ad] |= dogruluk(kareler[K], ns, kisi[ad], gercek)
+                if (H := etiket_homografisi(e)) is not None:
+                    out[ad]["hata_gercek"] = dogruluk({"H": H}, ns, [], [(k / o, r) for k, r in gercek])["hata"]
     return out
 
 
@@ -162,16 +188,20 @@ def ozetle(satirlar: list[dict]) -> dict:
     t: dict[str, int] = defaultdict(int)
     for s in satirlar:
         for a, v in s.items():
-            if a != "hata":
+            if not a.startswith("hata"):
                 t[a] += v
     hata = [x for s in satirlar for x in s.get("hata", [])]
+    hata_g = [x for s in satirlar for x in s.get("hata_gercek", [])]
     oran = lambda a, b: t[a] / max(t[b], 1)
     return {"sayilar": dict(t), "renk_100": 100 * oran("renk", "cift"), "yalniz_renk_100": 100 * oran("yalniz_renk", "yalniz_cift"),
             "kaybolma_100": 100 * oran("kaybolma", "nokta"), "atlama_100": 100 * oran("atlama", "nokta"),
             "cift_cizim_100": 100 * oran("cift_cizim", "nokta"),
             "bulma": oran("bulunan", "gercek"), "sahte": oran("sahte", "cizilen"), "hakem": oran("hakem", "hakem_n"),
             "takim_dogruluk": oran("dogru", "renkli"), "konum_medyan_m": float(np.median(hata)) if hata else None,
-            "konum_p90_m": float(np.percentile(hata, 90)) if hata else None}
+            "konum_p90_m": float(np.percentile(hata, 90)) if hata else None,
+            "rol_100": 100 * oran("rol", "rol_cift"), "titreme_m": oran("titreme_toplam", "titreme_n"),
+            "gercek_konum_medyan_m": float(np.median(hata_g)) if hata_g else None,
+            "gercek_konum_p90_m": float(np.percentile(hata_g, 90)) if hata_g else None}
 
 
 def main():
@@ -196,13 +226,14 @@ def main():
         print(e.stem, {ad: [x.get(q, 0) for q in ("renk", "yalniz_renk", "kaybolma", "atlama")] for ad, x in s.items()}, flush=True)
     ozet = {}
     print(f"\n{'':4s}{'küme':6s} {'parça':>5s} {'renk/100':>9s} {'yalnız/100':>11s} {'kaybolma/100':>13s} {'atlama':>7s} {'çift/100':>8s} {'sahne':>6s} "
-          f"{'bulma':>6s} {'sahte':>6s} {'hakem':>6s} {'takım rengi':>16s} {'konum med/p90':>14s}")
+          f"{'bulma':>6s} {'sahte':>6s} {'hakem':>6s} {'takım rengi':>16s} {'konum med/p90':>14s} {'gerçek konum':>14s} {'rol/100':>8s} {'titreme':>8s}")
     for (ad, kume), x in sorted(grup.items(), key=lambda g: (g[0][1], g[0][0] == "iki")):
         ozet[f"{ad}/{kume}"] = o = {"parca": len(x), **ozetle(x)}
         t = defaultdict(int, o["sayilar"])
         print(f"{ad:4s}{kume:6s} {len(x):5d} {o['renk_100']:9.3f} {o['yalniz_renk_100']:11.3f} {o['kaybolma_100']:13.2f} {t['atlama']:7d} {o['cift_cizim_100']:8.2f} {t['sahne_atlama']:6d} "
               f"{o['bulma']:6.1%} {o['sahte']:6.1%} {t['hakem']:3d}/{t['hakem_n']:<2d} {o['takim_dogruluk']:7.1%} ({t['renkli'] - t['dogru']}/{t['renkli']}) "
-              f"{o['konum_medyan_m'] or 0:6.2f} / {o['konum_p90_m'] or 0:.2f}")
+              f"{o['konum_medyan_m'] or 0:6.2f} / {o['konum_p90_m'] or 0:.2f} "
+              f"{o['gercek_konum_medyan_m'] or 0:6.2f} / {o['gercek_konum_p90_m'] or 0:.2f} {o['rol_100']:8.3f} {o['titreme_m']:8.3f}")
     ad = ("cekim_gelistirme" if args.gelistirme else "cekim") + args.ek + ".json"
     (PROJE / "results" / ad).write_text(json.dumps({"ozet": ozet, "parcalar": kareler}, indent=1, ensure_ascii=False), encoding="utf-8")
 

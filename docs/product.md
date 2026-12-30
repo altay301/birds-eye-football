@@ -87,17 +87,17 @@ line-matching calibration was not tested; it would be a stronger opponent than t
 |---|---|---|
 | Pitch landmarks within 10 px | 15.6 % | **80.6 %** (match 20: 90.9 %) |
 | Player position on the map, median error (match 20) | 0.59 m, plain smoothing | **0.41 m** |
-| Team colour correct, after the second pass | 93.1 % | **99.4 %** (99.7 % before it) |
-| Dots that vanish while in view, per 100 | 2.44 | **0.76** |
-| Jumps of a dot in one frame (39 clips) | 384 | **95** |
-| Spurious dots | 12.1 % | **7.8 %** |
+| Team colour correct, after the second pass | 93.1 % | **99.7 %** |
+| Dots that vanish while in view, per 100 | 2.44 | **0.34** |
+| Jumps of a dot in one frame (39 clips) | 384 | **0** (a dot may not exceed 12 m/s) |
+| Spurious dots | 12.1 % | **8.7 %** |
 
 **New for the product: is the report right?** The team figures were compared with hand-annotated frames of the held-out
 matches (`src/analiz_dogruluk.py`, 22 frames, 35 team views). The team labels behind this check, and behind the team-colour figure above, were made by an AI assistant from image crops.
 
 | Figure in the report | Typical (median) error | Error exceeded in 1 of 10 cases |
 |---|---|---|
-| Team centre | 1.0 m | 3.0 m |
+| Team centre | 0.9 m | 2.6 m |
 | Width of the visible block | 0.3 m | 7.8 m |
 | Length of the visible block | 0.4 m | 8.8 m |
 

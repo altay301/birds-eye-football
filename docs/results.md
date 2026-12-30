@@ -566,22 +566,40 @@ position only (≤ 1.5 m), independent of identities:
 
 | Per 100 dots | Development (80 clips), one → two passes | **Test + match 20 (39 clips), one → two passes** |
 |---|---|---|
-| Colour change, all matched dots | 0.362 → 0.115 | **0.480 → 0.143** |
-| Colour change, no other dot within 2 m | 0.077 → 0.007 | **0.069 → 0.004** |
-| Disappears although its place is still in view | 2.12 → 0.69 | **2.44 → 0.76** |
-| Jumps > 1.5 m in one frame (count) | 811 → 284 | **384 → 95** |
+| Colour change, all matched dots | 0.362 → 0.076 | **0.480 → 0.103** |
+| Colour change, no other dot within 2 m | 0.077 → 0.004 | **0.069 → 0.004** |
+| Disappears although its place is still in view | 2.12 → 0.24 | **2.44 → 0.34** |
+| Jumps > 1.5 m in one frame (count) | 811 → 0 | **384 → 0** |
+| Role changes (player, goalkeeper, referee, faint) | 1.05 → 0.14 | **0.66 → 0.14** |
+| Trembling: mean second difference of a dot | 0.25 → 0.15 m | **0.22 → 0.15 m** |
 
 **Correction.** The first version of the refinement reported 0.56 disappearances and 4 jumps on the held-out clips. Those
 two figures were too good. During fast pans the calibration slips and jitters; the first version cut the tracks there,
 kept old dots for half a second and spread one player over several interleaved chains, so a player could be drawn two to
 four times. The copies hid disappearances, and the new identities hid jumps, from this metric. Three changes followed:
 jumps are judged relative to the common shift of the scene, a player whose track continues elsewhere is not held at the
-old place, and chains that overlap but are never detected together are merged.
+old place, and chains that overlap but are never detected together are merged. That second version was honest about the
+copies but passed the calibration jitter on to the map: 95 jumps and 0.76 disappearances. The third and current version
+removes the jitter itself (the common jump of all players is subtracted), limits every dot to 12 m/s, does not split a
+lone player for a brief change of the jersey reading, and links over a longer distance. Zero jumps follows from the speed
+limit by construction; the fall in disappearances and copies does not.
 
-| | Development, first → corrected version | Test + match 20, first → corrected version |
-|---|---|---|
-| Spurious points | 9.4 → 7.1 % | 10.2 → 7.8 % |
-| Estimated dots within 3 m of a team-mate's dot, per 100 (upper bound for doubled players) | 7.0 → 4.3 | 9.1 → 5.7 |
+| First (release v1.0) → current version | Development | Test + match 20 | 95 % CI of the difference, test + match 20 |
+|---|---|---|---|
+| Disappearances per 100 | 0.43 → 0.24 | 0.56 → **0.34** | [−0.31, −0.14] |
+| Estimated dots within 3 m of a team-mate's dot, per 100 (upper bound for doubled players) | 7.0 → 4.1 | 9.1 → **5.4** | [−5.4, −2.3] |
+| Spurious points | 9.4 → 7.3 % | 10.2 → **8.7 %** | [−3.0, −0.2] points |
+| Jumps (count) | 17 → 0 | 4 → 0 | |
+| Colour changes per 100 | 0.105 → 0.076 | 0.097 → 0.103 (34 → 35) | [−0.04, +0.05] |
+| Role changes per 100 | — | 0.134 → 0.140 (54 → 55) | [−0.04, +0.05] |
+| Players found | 94.3 → 94.3 % | 91.6 → 91.2 % (406 → 404 of 443) | [−1.6, +0.5] points |
+| Position error against annotated landmarks, median / p90 | 0.32 / 0.90 → 0.32 / 0.90 m | 0.39 / 1.04 → 0.39 / 0.99 m | |
+| Position error against the pipeline's own calibration, median / p90 | 0.11 / 0.31 → 0.12 / 0.37 m | 0.12 / 0.43 → 0.12 / 0.44 m | |
+
+Three measures improved significantly on the held-out clips. Colour, role and recall did not change measurably there;
+their point values are one or two events worse. The error against the pipeline's own calibration rises because
+removing jitter moves dots away from a calibration that is itself wrong in those frames; against annotated landmarks
+there is no such rise. Intervals: bootstrap over clips. Both versions: `results/cekim.json`, `results/cekim_v1_kod.json`.
 
 Doubling is reduced, not eliminated: in the inspected scene two players could still appear twice, about half a metre apart.
 
@@ -590,20 +608,21 @@ homography, so calibration error is not included):
 
 | Annotated frame | Development, one → two passes | Test + match 20, one → two passes |
 |---|---|---|
-| Players found (≤ 3 m) | 94.2 → 94.0 % | 92.1 → 91.0 % |
-| Spurious points | 10.3 → 7.1 % | 12.1 → 7.8 % |
-| Referees visible | 27 → 22 of 88 | 7 → 8 of 33 |
-| Team colour correct | 99.6 → 99.3 % | 99.7 → 99.4 % |
-| Position error, median / p90 | 0.17 / 0.37 → 0.11 / 0.30 m | 0.17 / 0.49 → 0.12 / 0.41 m |
+| Players found (≤ 3 m) | 94.2 → 94.3 % | 92.1 → 91.2 % |
+| Spurious points | 10.3 → 7.3 % | 12.1 → 8.7 % |
+| Referees visible | 27 → 21 of 88 | 7 → 8 of 33 |
+| Team colour correct | 99.6 → 99.3 % | 99.7 → 99.7 % |
+| Position error, median / p90 | 0.17 / 0.37 → 0.12 / 0.37 m | 0.17 / 0.49 → 0.12 / 0.44 m |
+| Same, annotated landmarks | 0.37 / 1.02 → 0.32 / 0.90 m | 0.45 / 1.14 → 0.39 / 0.99 m |
 
 * The colour changes that remain occur where two dots lie within 2 m. Inspected examples were opponents crossing, where
   the position-only matching pairs one player's dot with the other's; each chain itself has one colour by construction.
 * **What this does not solve:** a player whom the detector misses for longer than about 2 s is still absent from the
   map, and a player never detected is not added. Filled points are straight-line estimates.
 * The two-pass output uses future frames. It suits recorded video, not live use. The parameters were chosen on the
-  development clips. The held-out clips were evaluated three times: with the first version and after each of two
-  correction steps. The fault was found by looking at one moment of match 20, so match 20 is no longer fully independent
-  for this section. No existing parameter was changed; the merge distance (4 m) was set without tuning.
+  development clips. The held-out clips were evaluated five times: with the first version, after each of two
+  correction steps, and twice for the current version (an intermediate setting, then the final one, both chosen on development clips). The fault was found by looking at one moment of match 20, so match 20 is no longer fully independent
+  for this section. The merge distance (4 m) was set without tuning.
 
 ### 8.8 Match report: are the team figures right?
 
@@ -612,11 +631,11 @@ the block computed from annotated boxes, annotated landmarks and team labels (th
 assistant from image crops, section 8.6). Players whose team could not be told are removed
 from both sides. Only players in the picture count. At least 7 outfield players of the team must be shown.
 
-| Absolute error, median / 90th percentile | Development (89 team views) | **Test + match 20 (35 team views, 22 frames)** |
+| Absolute error, median / 90th percentile | Development (91 team views) | **Test + match 20 (35 team views, 22 frames)** |
 |---|---|---|
-| Team centre | 0.96 / 3.57 m | **0.98 / 2.97 m** |
-| Width | 0.43 / 7.55 m | **0.31 / 7.82 m** |
-| Length | 0.37 / 5.41 m | **0.40 / 8.80 m** |
+| Team centre | 0.62 / 3.85 m | **0.93 / 2.55 m** |
+| Width | 0.43 / 10.23 m | **0.32 / 7.82 m** |
+| Length | 0.35 / 4.90 m | **0.37 / 8.80 m** |
 
 The 90th percentiles rest on few cases and moved by several metres between versions of the pipeline. The tail comes from a missed player or one given to the wrong team. **Negative result:** dropping the outermost players,
 4 x standard deviation, the 10-90 percentile range and the mean absolute deviation did not remove it on the development
@@ -660,17 +679,18 @@ Most box coordinates come from proposals of a COCO YOLO model (§6), so the comp
 
 | Full pipeline after the second pass, 39 held-out clips | YOLO + Ultralytics tracker | YOLO + own tracker | Faster R-CNN + own tracker |
 |---|---|---|---|
-| Colour changes per 100 | 0.143 | 0.140 | 0.256 |
-| Disappearances per 100 | 0.76 | 0.77 | 0.79 |
-| Jumps | 95 | 101 | 117 |
-| Players found | 91.0 % | 91.0 % | 91.6 % |
-| Spurious points | 7.8 % | 7.7 % | 9.5 % |
+| Colour changes per 100 | 0.103 | 0.103 | 0.161 |
+| Disappearances per 100 | 0.34 | 0.34 | 0.31 |
+| Jumps | 0 | 0 | 0 |
+| Players found | 91.2 % | 91.2 % | 92.1 % |
+| Spurious points | 8.7 % | 8.5 % | 8.9 % |
 | Referees shown | 8 / 33 | 7 / 33 | 3 / 33 |
-| Team colour correct | 99.4 % | 99.7 % | 99.4 % |
-| Position error, median / p90 | 0.12 / 0.41 m | 0.12 / 0.41 m | 0.12 / 0.37 m |
+| Team colour correct | 99.7 % | 99.7 % | 99.7 % |
+| Position error, median / p90 | 0.12 / 0.44 m | 0.12 / 0.43 m | 0.12 / 0.52 m |
+| Same, annotated landmarks | 0.39 / 0.99 m | 0.40 / 1.00 m | 0.41 / 0.93 m |
 
 The own tracker is equivalent to the library's. Faster R-CNN is as accurate on the map, hides referees better, and has more
-colour changes and spurious points. No confidence intervals were computed for the clip measures. It is slower: 96 instead of 36 ms per
+colour changes. No confidence intervals were computed for the clip measures. It is slower: 96 instead of 36 ms per
 frame, and 200 instead of 126 s for the report on a 90 s clip. **YOLO stays the default; Faster R-CNN can be selected**
 in the interface or with `--yolo tespit_rcnn_v2.pt`. Results: `results/tespit_rcnn.json`, `tespit_yeni_rcnn.json`,
 `cekim_rcnn.json`, `cekim_yolo_kendi_iz.json`.

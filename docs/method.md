@@ -201,19 +201,24 @@ This applies to single images; the video pipeline uses the jersey model of §7.
   it has 3 votes from frames without overlap (≈ 0.25 s); until then it is drawn as a faint, unassigned point.
 * **Shot-level refinement** (`src/cekim.py`, default for video output; `--tek-gecis` turns it off). The steps above
   see only the past. Since the video is recorded, it is analysed completely first and drawn in a second pass:
+  0. *Steadying the scene*: in fast pans the calibration jitters and all players jump together. The median step of all
+     players is accumulated; its fast part (Gaussian, 0.4 s) is jitter and is subtracted where it exceeds 0.3–0.6 m.
   1. *Evidence*: the jersey evidence of every detection is recomputed with the final team model of the shot.
-  2. *Splitting*: a track is cut where the most likely team sequence changes (Viterbi, each change costs 0.8) and
+  2. *Splitting*: a track is cut where the most likely team sequence changes (Viterbi, each change costs 0.9) and
      where it moves faster than a person can run (> 0.6 m + 8 m/s, relative to the median
      shift of all players in that frame, because calibration slips move everybody at once). A player cannot change team or teleport, so
-     at these points the tracker has jumped to another person.
+     at these points the tracker has jumped to another person. A team change shorter than 0.75 s with nobody else within
+     3 m cannot be an identity swap and does not cut the track.
   3. *Linking*: a part that ends is linked one-to-one to a part that starts within 2 s and within reach
-     (1 m + 6 m/s, at most 8 m), cheapest pair first. Teams and roles are compared over the whole chain, so an
+     (2 m + 6 m/s, at most 8 m), cheapest pair first. Teams and roles are compared over the whole chain, so an
      unreadable part cannot bridge two opponents. Chains that overlap in time within 4 m but are never detected in
      the same frame are one player split by calibration jitter and are merged. A chain is one player and has one colour.
   4. *Filling*: gaps inside a chain are interpolated linearly in pitch coordinates. **These points are estimates,
      not measurements** (`dolgu` in the output); they are drawn like the others. A player who does not come back is
-     held for 0.5 s, unless the same track continues elsewhere. Chains with fewer than 3 detections are dropped.
+     held for 0.75 s, unless the same track continues elsewhere. Single detections are dropped, and so are
+     chains of fewer than 5 detections whose track continues elsewhere.
   5. *Smoothing*: the speed-adaptive average is applied forwards and backwards, which cancels its lag.
+     No dot may move faster than 12 m/s.
   This needs future frames and is not usable for live video. Each shot is finished at its cut, so memory depends on
   the longest shot and not on the length of the video.
 * **Match report** (`src/analiz.py`). Turns the refined points into team figures:

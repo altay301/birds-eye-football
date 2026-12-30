@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from cekim import CekimKaydi, viterbi
+from cekim import CekimKaydi, hiz_sinirla, viterbi
 from oyuncu import Tespit
 
 FPS = 12.0
@@ -181,3 +181,29 @@ def test_a_player_whose_track_jumps_is_not_also_held_at_the_old_place():
         pos[2] = (pos[2][0], pos[2][1] + (np.array([0.0, 14.0]) if n >= 24 else 0.0))    # id 2 moves to another player
         frames.append([detection(i, xy, team, rng) for i, (team, xy) in enumerate(pos)])
     assert max(len(f) for f in run(frames)) == 12
+
+
+def test_common_calibration_jump_is_removed_and_nobody_outruns_a_human():
+    """One frame of bad calibration moves the whole scene by 3 m: the map must not jump with it."""
+    rng = np.random.default_rng(7)
+    frames = [[detection(i, xy + (np.array([3.0, 0.0]) if n == 20 else 0.0), team, rng)
+               for i, (team, xy) in enumerate(players(n).values())] for n in range(40)]
+    out = run(frames)
+    for a, b in zip(out, out[1:]):
+        later = {o["id"]: o for o in b}
+        assert all(np.hypot(o["x"] - later[o["id"]]["x"], o["y"] - later[o["id"]]["y"]) < 0.7 for o in a if o["id"] in later)
+    assert all(dot_at(out[20], xy) for _, xy in players(20).values())
+
+
+def test_speed_limit_keeps_every_step_short():
+    p = np.array([[0.0, 0.0]] * 5 + [[6.0, 0.0]] * 5)
+    assert np.linalg.norm(np.diff(hiz_sinirla(p, 1.0), axis=0), axis=1).max() <= 1.0 + 1e-9
+
+
+def test_a_lone_player_does_not_change_team_for_a_few_frames():
+    """Nobody else is near, so a brief change of the jersey reading cannot be an identity swap."""
+    rng = np.random.default_rng(8)
+    frames = [[detection(i, xy, ("B" if name == "A3" and 20 <= n < 26 else team), rng)
+               for i, (name, (team, xy)) in enumerate(players(n).items())] for n in range(48)]
+    out = run(frames)
+    assert len({dot_at(out[n], players(n)["A3"][1])["sinif"] for n in range(48)}) == 1

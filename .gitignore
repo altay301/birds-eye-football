@@ -31,7 +31,7 @@ results/*
 !results/takim_dogruluk.json
 !results/cekim.json
 !results/cekim_rcnn.json
-!results/cekim_gelistirme_rcnn.json
+!results/cekim_v1_kod.json
 !results/cekim_yolo_kendi_iz.json
 !results/tespit_rcnn.json
 !results/tespit_yeni_rcnn.json
