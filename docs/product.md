@@ -110,7 +110,7 @@ tried on the development matches and did not remove them. The report therefore s
 |---|---|---|---|
 | **Data** | Only highlights were available: 156 s of a 328 s video could be mapped, much of it set pieces | The report warns below 60 s of usable play, and when few players are seen in the middle third | Validate on full matches filmed by a partner club |
 | | The camera does not look everywhere equally, so a plain heat map shows the camera | Every cell is divided by the time it was in view; rarely seen cells stay blank | |
-| | 20 videos, all of professional or international matches | Match-level split, independent match 20 | Small grounds, low cameras, poor light |
+| | 20 videos, all of professional or international matches | Match-level split, independent match 20 | Small grounds, low cameras, poor light; one 4-minute clip from a university ground so far (results §8.11) |
 | **Model** | Team names change from shot to shot and teams change ends at half-time | Kits are matched across shots; the attacking direction may change once. In match 20 the detected change falls between 44:46 and 50:21 on the match clock | Checked on one match only |
 | | Players outside the picture are unknown | The report says "visible block" and needs 7 players in view | Cannot be solved with one moving camera |
 | | About 9 % of the players in view are missed; no names or shirt numbers | Estimated positions are flagged in the CSV | Numbers only where legible |
@@ -139,7 +139,9 @@ The code, nothing: open-source projects cover much of the pipeline. Harder to co
 measured error and, later, corrections from real users. Today the dataset is small. This is a head start, not a moat.
 
 **Q4. The demo runs on Premier League highlights. Does it work on what your customer has?**
-We do not know. All 20 videos are highlights. A lower camera or faint lines will reduce the share of the match that
+Only a first sign that it might. All 20 videos are highlights of professional or international matches. On 4 minutes of a university match, seen through a
+virtual panning camera, the pitch was aligned with a median error of 0.67 m and 2987 of 2988 frames were mapped (results §8.11).
+Player positions were not checked there, and it was not real broadcast footage. A lower camera or faint lines will reduce the share of the match that
 can be mapped. The tool leaves out what it cannot calibrate instead of guessing. The first pilot must measure this.
 
 **Q5. Can a coach base a decision on it?**
@@ -153,7 +155,7 @@ with 2.0 GB of memory. A 90-minute load test took 1 h 53 min with a peak of 1.7 
 The load test repeats the match 20 highlights until they fill 90 minutes (974 shots), so it checks time, memory and
 stability, not accuracy. Width and length came out within 0.3 m of the single run. The half-time change repeats with
 every loop, which the report cannot follow; it warned that the attacking direction was uncertain, as it should.
-We have no recording of a real full match. A match with more main-camera play may take longer.
+We have not processed a real full match yet; public recordings exist (SoccerTrack v2). A match with more main-camera play may take longer.
 
 ## If this became a company: next steps, in order
 

@@ -695,6 +695,30 @@ frame, and 200 instead of 126 s for the report on a 90 s clip. **YOLO stays the 
 in the interface or with `--yolo tespit_rcnn_v2.pt`. Results: `results/tespit_rcnn.json`, `tespit_yeni_rcnn.json`,
 `cekim_rcnn.json`, `cekim_yolo_kendi_iz.json`.
 
+### 8.11 First test on an amateur ground: 4 minutes of a university match
+
+SoccerTrack v2 [CC BY 4.0, Scott et al., https://huggingface.co/datasets/atomscott/soccertrack-v2] films whole university
+matches with a fixed panoramic camera. The system expects a panning main camera, so `src/sanal_kamera.py` renders one: the
+panorama's camera is solved from its 65 annotated pitch points, and a virtual camera at the same place follows the play, found from
+motion only. The true homography of every frame is then known. Points left out of the camera fit land 0.18 m
+off (median; p90 0.46 m), so the reference itself has an error of about 0.2 m.
+
+One clip (match 117093, 239 s, 2988 processed frames). No model was trained or tuned on this match:
+
+| Pitch alignment error | Frames | Median | p90 | p99 |
+|---|---|---|---|---|
+| All | 2987 of 2988 mapped | 0.67 m | 1.46 m | 3.07 m |
+| Camera on the left third | 335 | 0.82 m | 1.90 m | 5.17 m |
+| Middle third | 1758 | 0.56 m | 1.10 m | 3.09 m |
+| Right third | 895 | 0.94 m | 1.63 m | 2.83 m |
+
+The error of a frame is the median over a grid of image points on the pitch. It is above 5 m in 0.4 % of the frames.
+
+**What this does not show.** Player positions, team colours and roles were not measured on this match; in one of the frames looked at,
+a goalkeeper was drawn in a team's colour. It is one clip of one match in good light. The view is rendered, with no zoom, cuts,
+replays or motion blur of a real broadcast. A full match has still not been processed.
+Results: `results/sanal_kamera.json`, measured by `src/sanal_kamera_olc.py`.
+
 ## 9. Video demo
 
 Juventus – Inter highlight (test match 12), 15 s at 12 processed fps: 104 of 180 frames mapped (58 %; the
