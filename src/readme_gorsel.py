@@ -6,9 +6,11 @@ eklendi, eğitimde ve ayar seçiminde HİÇ kullanılmadı; yani görsel, modeli
 gösterir. README'deki doğruluk sayıları zaten bütün test karelerinden ölçülüyor; görsel yalnızca örnek.
 
 PENCERE SEÇİMİ (otomatik, --bas verilmezse): video saniyede 'tarama_fps' kare taranır; her karede saha
-noktaları + RANSAC homografisi bulunabildi mi diye bakılır. Sahne kesmesi içermeyen 'sure' saniyelik
-pencerelerden homografinin en sık bulunduğu seçilir (eşitlikte en erken olan). Seçim ÖLÇÜLEN DOĞRULUĞA
-göre değil, yalnızca "ana kamera mı" ölçütüne göre yapılır.
+noktaları + RANSAC homografisi bulunabildi mi ve kamera sahanın ne kadarını görüyor (m², görüntünün
+sahaya izdüşümü ile sahanın kesişimi) diye bakılır. Sahne kesmesi içermeyen 'sure' saniyelik pencerelerden
+homografinin en sık bulunduğu seçilir; eşitlikte kameranın ortalama en GENİŞ alanı gördüğü (yakın çekim
+ceza sahası değil, oyunun yayıldığı geniş çekim). Seçim ÖLÇÜLEN DOĞRULUĞA göre değil, yalnızca
+"ana kamera mı, ne kadar geniş" ölçütüne göre yapılır.
 
 TELİF: yayın görüntüsü varsayılan olarak görsele KONMAZ (README'de "kareler dağıtılmaz" diyoruz);
 yalnızca kuş bakışı harita yazılır. --yan-yana yayın karesini de ekler (sadece kendi kullanımın için).
@@ -28,19 +30,41 @@ import cv2
 import numpy as np
 from PIL import Image
 
+import pitch
 import sistem
+from homografi import noktalari_donustur
 from keypoint_tahmin import model_yukle, ransac_homografi
 
 PROJE = Path(__file__).resolve().parent.parent
 CIKTI = PROJE / "docs" / "images"
 
 
+def gorulen_alan(H: np.ndarray, shape) -> float:
+    """Kameranın gördüğü saha alanı (m²): görüntü dörtgeninin sahaya izdüşümü ∩ saha dikdörtgeni."""
+    h, w = shape[:2]
+    p = noktalari_donustur(H, [[0, h], [w, h], [w, 0], [0, 0]])
+    if not np.isfinite(p).all():
+        # Ufuk görüntüdeyse üst köşeler sahaya düşmez: görüntünün alt %60'ını kullan
+        p = noktalari_donustur(H, [[0, h], [w, h], [w, 0.4 * h], [0, 0.4 * h]])
+        if not np.isfinite(p).all():
+            return 0.0
+    saha = np.float32([[0, 0], [pitch.SAHA_UZUNLUK, 0], [pitch.SAHA_UZUNLUK, pitch.SAHA_GENISLIK],
+                       [0, pitch.SAHA_GENISLIK]])
+    p = np.clip(p, -1e4, 1e4).astype(np.float32)
+    if cv2.contourArea(p, oriented=True) > 0:          # köşe sırası ters dönmüşse düzelt
+        p = p[::-1].copy()
+    alan, _ = cv2.intersectConvexConvex(cv2.convexHull(p), saha)
+    return float(alan)
+
+
 def pencere_sec(model, video: Path, sure: float, tarama_fps: float = 2.0) -> tuple[float, dict]:
     """Ana kameranın 'sure' saniye kesintisiz göründüğü, sahne kesmesi olmayan pencerenin başlangıcı."""
-    ornekler = []                                  # (saniye, homografi_var, sahne_kesmesi)
+    ornekler = []                                  # (saniye, homografi_var, sahne_kesmesi, görülen_m²)
     for i, (img, kesme, bilgi) in enumerate(sistem.video_kareleri(video, 0, None, tarama_fps)):
         t = i * bilgi["adim"] / bilgi["fps"]
-        ornekler.append((t, ransac_homografi(model.tahmin(img)) is not None, bool(kesme)))
+        kal = ransac_homografi(model.tahmin(img))
+        alan = gorulen_alan(kal.H, img.shape) if kal is not None else 0.0
+        ornekler.append((t, kal is not None, bool(kesme), alan))
         if i % 50 == 0:
             print(f"\rtaranıyor: {t:5.0f} sn", end="", flush=True)
     print()
@@ -49,19 +73,23 @@ def pencere_sec(model, video: Path, sure: float, tarama_fps: float = 2.0) -> tup
     t = np.array([o[0] for o in ornekler])
     var = np.array([o[1] for o in ornekler], float)
     kesme = np.array([o[2] for o in ornekler])
-    en_iyi, en_iyi_oran = None, -1.0
+    alan = np.array([o[3] for o in ornekler])
+    en_iyi, en_iyi_puan, en_iyi_oran, en_iyi_alan = None, (-1.0, -1.0), 0.0, 0.0
     for j, bas in enumerate(t):
         icinde = (t >= bas) & (t < bas + sure)
         if t[-1] < bas + sure - 1e-6:
             break
         if kesme[icinde][1:].any():                # pencere içinde kamera değişiyor
             continue
-        oran = var[icinde].mean()
-        if oran > en_iyi_oran + 1e-9:
-            en_iyi, en_iyi_oran = float(bas), float(oran)
+        oran = float(var[icinde].mean())
+        ort_alan = float(alan[icinde].mean())
+        puan = (round(oran, 2), ort_alan)           # önce ana kamera oranı, eşitlikte görülen alan
+        if puan > en_iyi_puan:
+            en_iyi, en_iyi_puan, en_iyi_oran, en_iyi_alan = float(bas), puan, oran, ort_alan
     if en_iyi is None:
         raise ValueError(f"Sahne kesmesi olmayan {sure:.0f} sn'lik bir pencere bulunamadı.")
-    return en_iyi, {"oran": en_iyi_oran, "taranan_kare": len(ornekler), "video_sn": float(t[-1])}
+    return en_iyi, {"oran": en_iyi_oran, "gorulen_alan_m2": round(en_iyi_alan), "taranan_kare": len(ornekler),
+                    "video_sn": float(t[-1])}
 
 
 def kareleri_uret(model, video: Path, bas: float, sure: float, yolo: str, yan_yana: bool,
@@ -115,7 +143,8 @@ def main():
     bas = args.bas
     if bas is None:
         bas, bilgi = pencere_sec(model, video, args.sure)
-        print(f"Seçilen pencere: {bas:.1f}–{bas + args.sure:.1f} sn (ana kamera oranı {bilgi['oran']:.0%})")
+        print(f"Seçilen pencere: {bas:.1f}–{bas + args.sure:.1f} sn (ana kamera oranı {bilgi['oran']:.0%}, "
+              f"kamera ortalama {bilgi['gorulen_alan_m2']} m² saha görüyor)")
 
     kareler, fps = kareleri_uret(model, video, bas, args.sure, yolo, args.yan_yana)
     if not kareler:

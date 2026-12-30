@@ -186,3 +186,20 @@ def test_readme_figure_window_and_gif(clip, pipeline, tmp_path):
     readme_gorsel.gif_yaz(frames, gif, out_fps, genislik=360)
     im = Image.open(gif)
     assert im.size[0] == 360 and im.n_frames == len(frames) and im.info["loop"] == 0
+
+
+def test_visible_area_prefers_wide_shots():
+    """readme_gorsel.gorulen_alan: a zoomed-in camera sees less pitch; the result never exceeds the pitch."""
+    import readme_gorsel
+    from homografi import homografi_hesapla
+
+    def H_of(f):
+        K, R, C = look_at([52.5, 100, 22], np.array([52.5, 34, 0]), f)
+        Hz = sentetik.zemin_homografisi(K, R, C)
+        return np.linalg.inv(Hz)
+
+    wide, tight = readme_gorsel.gorulen_alan(H_of(700), (H, W)), readme_gorsel.gorulen_alan(H_of(2500), (H, W))
+    assert 0 < tight < wide <= 105 * 68 + 1e-6
+    # Horizon in the image: the upper corners map behind the camera, the lower part still counts.
+    K, R, C = look_at([52.5, 90, 8], np.array([52.5, 20, 0]), 900)
+    assert readme_gorsel.gorulen_alan(np.linalg.inv(sentetik.zemin_homografisi(K, R, C)), (H, W)) > 0

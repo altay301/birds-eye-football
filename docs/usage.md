@@ -122,9 +122,10 @@ python -X utf8 src/readme_gorsel.py --bas 62 --sure 8    # fixed window
 
 Writes `docs/images/demo.gif`, `demo.png` and `demo.json` (match, window, models). Match 20 is the
 independent test match that was added after development and never used for training or tuning. If no
-start is given, the clip is scanned at 2 fps and the first window with no scene cut and the highest share
-of frames with a homography is used. The choice depends only on whether the main camera is on screen, not
-on measured accuracy. By default only the bird's-eye map is written, because broadcast frames are not
+start is given, the clip is scanned at 2 fps. Among windows with no scene cut, the one with the highest
+share of frames with a homography is used; ties go to the widest shot (largest pitch area seen by the
+camera), so a wide view of open play is preferred over a close-up of the penalty box. The choice depends
+only on what the camera shows, not on measured accuracy. By default only the bird's-eye map is written, because broadcast frames are not
 redistributed. `--yan-yana` adds the broadcast frame, for your own use only.
 
 ## 6. Tests
@@ -139,7 +140,7 @@ pytest
 | `tests/test_pitch.py` | landmark template, horizontal-flip mapping, map rendering, referees hidden |
 | `tests/test_homography.py` | exact recovery of random broadcast cameras, RANSAC against wrong landmark ids, degenerate (collinear) sets, homography sign |
 | `tests/test_video_filters.py` | frame-rate scaling of all temporal parameters, homography filter (start-up, jump rejection, real pans, hold time), speed-adaptive smoothing, referee role voting, feet cut off by the image border |
-| `tests/test_pipeline.py` | scene-cut detection and the whole video pipeline on a synthetic clip, with the two networks replaced by stand-ins; README-figure window selection and GIF writing |
+| `tests/test_pipeline.py` | scene-cut detection and the whole video pipeline on a synthetic clip, with the two networks replaced by stand-ins; README-figure window selection, visible pitch area and GIF writing |
 
 The same suite runs on every push (GitHub Actions, `.github/workflows/tests.yml`).
 
