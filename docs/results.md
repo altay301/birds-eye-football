@@ -353,6 +353,18 @@ goalkeepers in the same half (previously 11 and 13 frames in clips 11 and 12). A
 clip 11 are hidden as *other* (colour outliers or goalkeeper duplicates), some of which may be players. Remaining
 label changes are largely attributable to identity switches of the tracker when players overlap.
 
+**Blind spot of this measurement and follow-up.** The metric above counts label changes *within* one track
+identity. It cannot see what a viewer sees when the tracker loses a player and re-creates the track under a
+new identity, the new dot can appear in the other team's colour. In the README clip of match 20 (a crowded
+penalty box), dots matched by position between consecutive GIF frames changed team colour 42 times in 99 frames
+(about 2.7 per 100 dot-frames). The identity handover and delayed colouring of new tracks (method §7) target
+this. `src/takim_tutarlilik.py` now also reports the viewer-side metric (*görünen değişim*: dots matched
+across frames by pitch position) and compares three settings. In a simulation of a crowd with dropped and
+re-created identities and 12 % wrong jersey measurements (`tests/test_team_colours.py`, 3 seeds), the
+visible flicker fell from 0.36–0.55 to 0.08–0.16 changes per 100 dot-frames. **Not yet measured on real
+clips**: run `src/takim_tutarlilik.py` (writes `results/takim_tutarlilik_devir.json`). Identity *swaps*
+between two players that cross remain unaddressed.
+
 Caveats: these clips were also used while developing this step (the hysteresis, asymmetric role rule and
 goalkeeper rules were added after inspecting them; the role threshold itself was derived from validation-frame
 confusion rates), so the numbers are not an independent held-out evaluation. Problems found on the way: a fixed

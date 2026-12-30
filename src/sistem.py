@@ -43,7 +43,7 @@ from homografi import HomografiSonuc, cizgileri_goruntuye_ciz, isareti_duzelt, n
 from keypoint_tahmin import SahaModeli, model_yukle, oku, ransac_homografi
 from manuel_kalibrasyon import sonuc_uret
 from oyuncu import izleyici_ayari, kesik_ayaklari_tahmin_et, oyunculari_takip_et
-from takip import HomografiFiltresi, OyuncuTakipci, TakimAtayici
+from takip import HomografiFiltresi, KimlikEsleyici, OyuncuTakipci, TakimAtayici
 
 PROJE = Path(__file__).resolve().parent.parent
 CIKTI = PROJE / "results" / "sistem"
@@ -213,7 +213,8 @@ class VideoHatti:
     """
 
     def __init__(self, model, yolo: str = "yolov8n.pt", yumusat: bool = True, top_goster: bool = False,
-                 kararli_takim: bool = True, hiz_m: float | None = 1.0, fps: float = 12.0):
+                 kararli_takim: bool = True, hiz_m: float | None = 1.0, fps: float = 12.0,
+                 kimlik_esle: bool = True):
         # top_goster=False: top haritada gösterilmez. Hazır model topu karelerin ~%59'unda bulur, yanlış
         # tespitler olur ve havadaki top homografi yüzünden metrelerce kayar → haritada titrek görünür.
         # fps: GERÇEKTEN işlenen kare hızı. Bütün kare başına ayarlar 12 fps'de seçildi; k = fps/12 ile
@@ -221,7 +222,10 @@ class VideoHatti:
         self.model, self.yolo, self.yumusat, self.top_goster = model, yolo, yumusat, top_goster
         k = fps / 12.0
         self.filtre, self.takipci = HomografiFiltresi(k=k), OyuncuTakipci(hiz_m=hiz_m, k=k)
-        self.takim = TakimAtayici(kararli=kararli_takim, k=k)
+        # kimlik_esle: kaybolup yeni kimlikle dönen oyuncu önceki kimliğini (takım oyu, yumuşatma) devralır;
+        # gerçekten yeni bir izin takım rengi birkaç oy birikince gösterilir. False → önceki davranış.
+        self.takim = TakimAtayici(kararli=kararli_takim, k=k, ilk_oy=3 if kimlik_esle else 1)
+        self.esleyici = KimlikEsleyici(k=k) if kimlik_esle else None
         self.izleyici = izleyici_ayari(k)
         self.ilk = True
 
@@ -229,12 +233,16 @@ class VideoHatti:
         """Döner: (kal, tespitler (sahadakiler), harita oyuncuları). kal None → saha yok."""
         if kesme:
             self.filtre.sifirla(), self.takim.sifirla(), self.takipci.sifirla()
+            if self.esleyici:
+                self.esleyici.sifirla()
         kal_ham = ransac_homografi(self.model.tahmin(img))
         kal = self.filtre.guncelle(kal_ham, img.shape) if self.yumusat else kal_ham
         if self.yumusat and self.filtre.yeniden_kuruldu:
             # Homografi yeniden kuruldu / büyük kamera değişimi kabul edildi → eski saha konumları
             # geçersiz: oyuncu konum yumuşatmasını sıfırla (eski yerden yeni yere yavaşça kaymasın).
             self.takipci.sifirla()
+            if self.esleyici:                     # eski saha konumları geçersiz → konuma göre devir yapılmaz
+                self.esleyici.konumlari_unut()
         tespitler = oyunculari_takip_et(img, self.yolo, sifirla=self.ilk or kesme, izleyici=self.izleyici)
         self.ilk = False
         if kal is None:
@@ -247,6 +255,8 @@ class VideoHatti:
             if np.isfinite(x) and -2 <= x <= pitch.SAHA_UZUNLUK + 2 and -2 <= y <= pitch.SAHA_GENISLIK + 2:
                 t.saha = (float(x), float(y))
                 sahadakiler.append(t)
+        if self.esleyici:
+            self.esleyici.guncelle(sahadakiler)
         self.takim.ata(sahadakiler)
         if self.yumusat:
             oyuncular = self.takipci.guncelle(sahadakiler)

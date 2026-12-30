@@ -140,6 +140,7 @@ pytest
 | `tests/test_pitch.py` | landmark template, horizontal-flip mapping, map rendering, referees hidden |
 | `tests/test_homography.py` | exact recovery of random broadcast cameras, RANSAC against wrong landmark ids, degenerate (collinear) sets, homography sign |
 | `tests/test_video_filters.py` | frame-rate scaling of all temporal parameters, homography filter (start-up, jump rejection, real pans, hold time), speed-adaptive smoothing, referee role voting, feet cut off by the image border |
+| `tests/test_team_colours.py` | team colour flicker in a simulated crowd with dropped and re-created track identities (viewer-side metric), identity handover rules |
 | `tests/test_pipeline.py` | scene-cut detection and the whole video pipeline on a synthetic clip, with the two networks replaced by stand-ins; README-figure window selection, visible pitch area and GIF writing |
 
 The same suite runs on every push (GitHub Actions, `.github/workflows/tests.yml`).

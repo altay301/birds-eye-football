@@ -23,6 +23,12 @@ Tek kare yöntemi her kareyi bağımsız işler → videoda üç tür titreme ol
      * Sahnenin ilk karesinde K-means ile 2 takım merkezi (Lab) bulunur; sonraki karelerde her oyuncu
        en yakın merkeze atanır, merkezler yavaşça güncellenir → renkler kareden kareye sabit.
      * Her iki merkeze de uzak renk → "diger" (hakem vb.). Kimlik başına çoğunluk oyu.
+     * Yeni bir izin takımı ancak birkaç oy biriktikten sonra gösterilir (o zamana kadar soluk).
+  4) KimlikEsleyici (ByteTrack'in önünde)
+     * Kalabalıkta ByteTrack oyuncuyu kaybedip ona YENİ kimlik verir. Yeni kimliğin oy geçmişi olmadığından
+       rengi tek karenin forma ölçümüyle belirlenir ve aynı yerdeki nokta takım rengi değiştirir; eski
+       kimlik de birkaç kare son konumunda tutulduğu için aynı yerde iki nokta görünür. Çözüm: az önce
+       kaybolan bir kimliğin son SAHA konumunun yakınında beliren yeni kimlik onun devamı sayılır.
 """
 from __future__ import annotations
 
@@ -59,6 +65,81 @@ def _izgara(h: int, w: int) -> np.ndarray:
 
 def _gecerli(p: np.ndarray) -> np.ndarray:
     return np.isfinite(p).all(1) & (np.abs(p[:, 0] - 52.5) < 150) & (np.abs(p[:, 1] - 34) < 120)
+
+
+class KimlikEsleyici:
+    """
+    Saha konumuna göre KİMLİK DEVRİ (yeniden tanıma). ByteTrack kimliği (t.ek['id']) bu sınıfın kalıcı
+    kimliğine çevrilir; sonraki sınıflar (TakimAtayici, OyuncuTakipci) yalnızca kalıcı kimliği görür.
+      * Yeni bir ByteTrack kimliği belirdiğinde, BU KAREDE GÖRÜNMEYEN ve en fazla 'bekle' kare önce
+        kaybolmuş kalıcı kimliklerden son konumu en yakın olan (en fazla 'esik_m' + kayıp süresince
+        'hiz_ms' ile gidilebilecek yol, en çok 'en_cok_m') devralınır.
+      * Eşleştirme açgözlü ve bire bir: en yakın çift önce.
+      * Devralınmayan yeni kimlik yeni bir kalıcı kimlik olur (ByteTrack numarası aynen kullanılır).
+    k = işlenen fps / 12 (bkz. ema_olcekle).
+    """
+
+    def __init__(self, bekle: int = 6, esik_m: float = 1.0, hiz_ms: float = 7.0, en_cok_m: float = 2.5,
+                 k: float = 1.0):
+        self.bekle = _n(bekle, k)
+        self.esik_m, self.hiz_kare, self.en_cok_m = esik_m, hiz_ms / (12.0 * k), en_cok_m
+        self.devir = 0              # toplam devralınan kimlik (sıfırlanmaz)
+        self.sifirla()
+
+    def sifirla(self):
+        self.takma: dict[int, int] = {}                 # ByteTrack kimliği → kalıcı kimlik
+        self.son: dict[int, tuple[np.ndarray, int]] = {}  # kalıcı kimlik → (son saha konumu, kare)
+        self.kare = 0
+
+    def konumlari_unut(self):
+        """Homografi yeniden kurulduğunda: eski saha konumları geçersiz, kimlik eşlemeleri geçerli."""
+        self.son.clear()
+
+    def guncelle(self, tespitler) -> None:
+        """t.ek['id'] yerinde kalıcı kimlikle değiştirilir (orijinali t.ek['bt_id'])."""
+        self.kare += 1
+        yeni, simdi = [], set()
+        for t in tespitler:
+            bt = t.ek.get("id")
+            if bt is None or t.saha is None:
+                continue
+            t.ek["bt_id"] = bt
+            if bt in self.takma and self.takma[bt] not in simdi:
+                t.ek["id"] = self.takma[bt]
+                simdi.add(t.ek["id"])
+            elif bt in self.takma:
+                # İki ByteTrack kimliği aynı kalıcı kimliğe düştü (eski iz geri geldi, devralan da duruyor):
+                # ikincisi kendi numarasıyla ayrı bir kalıcı kimlik olur.
+                self.takma[bt] = bt
+                t.ek["id"] = bt
+                simdi.add(bt)
+            else:
+                yeni.append(t)
+        kayip = {kid: (p, f) for kid, (p, f) in self.son.items()
+                 if kid not in simdi and 0 < self.kare - f <= self.bekle}
+        ciftler = []
+        for i, t in enumerate(yeni):
+            p = np.array(t.saha)
+            for kid, (q, f) in kayip.items():
+                d = float(np.linalg.norm(p - q))
+                if d <= min(self.en_cok_m, self.esik_m + self.hiz_kare * (self.kare - f)):
+                    ciftler.append((d, i, kid))
+        alinan_t, alinan_k = set(), set()
+        for d, i, kid in sorted(ciftler):
+            if i in alinan_t or kid in alinan_k:
+                continue
+            alinan_t.add(i), alinan_k.add(kid)
+            self.takma[yeni[i].ek["bt_id"]] = kid
+            yeni[i].ek["id"] = kid
+            self.devir += 1
+        for i, t in enumerate(yeni):
+            if i not in alinan_t:
+                self.takma[t.ek["bt_id"]] = t.ek["bt_id"]
+        for t in tespitler:
+            if t.ek.get("id") is not None and t.saha is not None:
+                self.son[t.ek["id"]] = (np.array(t.saha, float), self.kare)
+        for kid in [k for k, (_, f) in self.son.items() if self.kare - f > self.bekle]:
+            del self.son[kid]
 
 
 class HomografiFiltresi:
@@ -186,10 +267,13 @@ class TakimAtayici:
 
     def __init__(self, guncelleme: float = 0.05, diger_carpan: float = 3.5, oy: int = 30,
                  kararli: bool = True, fark: int = 4, rol_esik: float = 0.25, kaleci_m: float = 25.0,
-                 hakem_renk_m: float = 15.0, rol_pencere: int = 60, k: float = 1.0):
+                 hakem_renk_m: float = 15.0, rol_pencere: int = 60, ilk_oy: int = 3, k: float = 1.0):
         # k = işlenen fps / 12 (bkz. ema_olcekle): EMA'lar ve kare sayıları aynı SÜREYE denk gelsin.
         self.guncelleme, self.diger_carpan, self.kararli = ema_olcekle(guncelleme, k), diger_carpan, kararli
         self.fark = _n(fark, k)
+        # Yeni iz: takım ancak 'ilk_oy' (kapanmasız) oy birikince gösterilir; tek karelik ölçüm
+        # (kapanma, gölge) yeni bir noktayı öbür takımın rengine boyamasın. kararli=False → 1.
+        self.ilk_oy = _n(ilk_oy, k) if kararli else 1
         self.rol_esik, self.kaleci_m, self.hakem_renk_m = rol_esik, kaleci_m, hakem_renk_m
         # Rol, izin son 'rol_pencere' karesinden (~5 sn) belirlenir: tüm geçmiş kullanılırsa
         # takipçinin hakem↔oyuncu kimlik karışmasından sonra oyuncu izin sonuna kadar "hakem" kalırdı.
@@ -335,7 +419,10 @@ class TakimAtayici:
                 oylar = self.oylar.setdefault(tid, deque(maxlen=self.oy))
                 if not kp or not oylar:                                     # kapalı karenin rengi oy değil
                     oylar.append(etiket)
-                etiket = self._karar("takim", tid, oylar)
+                if len(oylar) < self.ilk_oy and ("takim", tid) not in self.secili:
+                    etiket = "oyuncu"                                       # henüz karar yok: soluk çizilir
+                else:
+                    etiket = self._karar("takim", tid, oylar)
             t.sinif = etiket
         renk = {}
         for k, ad in ((0, "takim_A"), (1, "takim_B")):
@@ -343,7 +430,10 @@ class TakimAtayici:
             renk[ad] = tuple(int(c) for c in cv2.cvtColor(lab_m, cv2.COLOR_LAB2BGR).reshape(3))
         renk["diger"] = (40, 40, 40)
         for t in oyuncular:
-            t.ek["takim_renk"] = renk[t.sinif]
+            if t.sinif in renk:
+                t.ek["takim_renk"] = renk[t.sinif]
+            else:
+                t.ek.pop("takim_renk", None)
 
 
 class OyuncuTakipci:

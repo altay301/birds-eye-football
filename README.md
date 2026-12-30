@@ -27,7 +27,7 @@ cd birds-eye-football
 python -m venv .venv
 source .venv/bin/activate                     # Windows: .venv\Scripts\activate
 pip install -r requirements-test.txt          # NumPy, OpenCV, SciPy, scikit-learn, Pillow, pytest
-pytest                                        # 38 tests, including the whole video pipeline on a synthetic clip
+pytest                                        # 43 tests, including the whole video pipeline on a synthetic clip
 python -X utf8 src/test_homografi.py          # calibration of a synthetic camera with a known answer
 python -X utf8 src/sentetik.py --ornek 6      # preview of the synthetic training-data generator
 ```

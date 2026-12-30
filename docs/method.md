@@ -171,6 +171,15 @@ out in HSV, median colour, K-means (k = 2) in Lab space; the map shows each team
     centres is labelled *other*. Keeping the centres across shots was tried and rejected: lighting changes
     between cameras turned one team into *other*.
   * *Hysteresis*: a displayed team label changes only when the new candidate leads the current one by 4 votes.
+  * *New tracks*: a track's team colour is shown only once it has 3 votes from frames without overlap
+    (≈ 0.25 s); until then it is drawn as a faint, unassigned point.
+* **Identity handover** (`KimlikEsleyici`, before team assignment). In crowds ByteTrack drops a player and
+  re-creates the track under a new identity a few frames later. Per-track voting cannot help then: the new
+  identity has no votes, so its colour comes from a single measurement, and the old identity is still held at
+  its last position, giving two dots. A new identity that appears within 1 m of where an identity was lost
+  (plus 7 m/s times the frames it was missing, at most 2.5 m, at most 6 frames ago) continues that identity,
+  with its votes, smoothing and trail. Matching is greedy and one-to-one, nearest pair first. Lost positions
+  are forgotten when the homography is rebuilt, and everything is reset at a scene cut.
   * Referees are not drawn on the map. *Other* and not yet assigned players are drawn as small faint grey
     points: they are mostly players, so hiding them would lose players, and a team colour would be wrong.
 * **Scene cropping** (default): frames without a homography are removed from the output video, and mapped
