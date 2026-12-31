@@ -3,7 +3,7 @@
 
 [![tests](https://github.com/altay301/birds-eye-football/actions/workflows/tests.yml/badge.svg)](https://github.com/altay301/birds-eye-football/actions/workflows/tests.yml)
 
-<p align="center"><img src="https://github.com/altay301/birds-eye-football/issues/7#issue-7415614420" width="720" alt="Trailer: match video next to the bird's-eye map"></p>
+<p align="center"><img src="https://github.com/user-attachments/assets/30aee63b-9ce9-495a-95ba-3663acb2c54a width="720" alt="Trailer: match video next to the bird's-eye map"></p>
 
 <p align="center"><img src="docs/images/demo.png" width="640" alt="Bird's-eye map produced by the video pipeline"></p>
 
